@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>发现 · 校园二手街</title>
+    <!-- 共享的发布商品弹窗样式（主框架负责渲染这一个弹窗） -->
+    <link rel="stylesheet" href="common/publish.css">
+    <style>
+        :root {
+            --bg: #f5f5f5;
+            --card: #ffffff;
+            --text: #1f2329;
+            --text-2: #6b7280;
+            --muted: #9aa1ac;
+            --line: #eef0f3;
+            --primary: #ff5a3c;
+            --primary-deep: #f04423;
+            --primary-soft: #fff1ec;
+            --shadow-sm: 0 1px 2px rgba(17, 24, 39, .04);
+            --radius: 14px;
+            --nav-h: 64px;
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { height: 100%; }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            font-family: var(--font);
+            color: var(--text);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ==================== 顶部导航：sticky 固定在最上方 ==================== */
+        .topbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(255, 255, 255, .92);
+            backdrop-filter: saturate(180%) blur(12px);
+            -webkit-backdrop-filter: saturate(180%) blur(12px);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .topbar-inner {
+            max-width: 1200px;
+            height: var(--nav-h);
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .brand-mark {
+            width: 34px;
+            height: 34px;
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            color: #fff;
+            background: linear-gradient(135deg, #ff8a3d, #ff5a3c);
+            box-shadow: 0 6px 14px rgba(255, 90, 60, .28);
+        }
+
+        .brand-mark svg { width: 18px; height: 18px; }
+
+        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+
+        .brand-name { font-size: 16px; font-weight: 800; letter-spacing: .3px; white-space: nowrap; }
+
+        .brand-sub { margin-top: 3px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+
+        /* Tab 胶囊切换器 */
+        .tabs {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            border-radius: 999px;
+            background: #f2f3f5;
+        }
+
+        .tab {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 20px;
+            border: 0;
+            border-radius: 999px;
+            background: transparent;
+            color: #61666e;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color .2s ease, background .2s ease, box-shadow .2s ease;
+        }
+
+        .tab svg { width: 16px; height: 16px; opacity: .8; }
+
+        .tab:hover { color: var(--text); }
+
+        .tab.active {
+            color: var(--primary-deep);
+            background: #fff;
+            box-shadow: 0 3px 10px rgba(17, 24, 39, .08);
+        }
+
+        .tab.active svg { opacity: 1; }
+
+        .tab:focus-visible {
+            outline: 2px solid rgba(255, 90, 60, .55);
+            outline-offset: 2px;
+        }
+
+        /* 右上角用户胶囊 */
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            max-width: 180px;
+            padding: 5px 12px 5px 5px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            background: #fff;
+            cursor: pointer;
+            transition: border-color .2s ease, box-shadow .2s ease;
+        }
+
+        .topbar-user:hover {
+            border-color: #ffd2c6;
+            box-shadow: 0 4px 12px rgba(255, 90, 60, .10);
+        }
+
+        .topbar-avatar {
+            width: 28px;
+            height: 28px;
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #ffb199, #ff5a3c);
+        }
+
+        .topbar-avatar img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .topbar-name {
+            font-size: 13px;
+            color: var(--text-2);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* ==================== 内容区：三个 iframe 叠放，display 切换 ==================== */
+        .app-main {
+            position: relative;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .app-frame {
+            position: absolute;
+            inset: 0;
+            display: none;
+            width: 100%;
+            height: 100%;
+            border: 0;
+            background: var(--bg);
+        }
+
+        .app-frame.active { display: block; }
+
+        @media (max-width: 760px) {
+            .topbar-inner { padding: 0 14px; gap: 8px; }
+            .brand-sub { display: none; }
+            .tab { padding: 7px 12px; font-size: 13px; }
+            .tab svg { display: none; }
+            .topbar-name { display: none; }
+            .topbar-user { padding: 4px; border: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="#discover" aria-label="校园二手街">
+            <span class="brand-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 8h12l-1 12H7L6 8z"></path>
+                    <path d="M9 8V6a3 3 0 0 1 6 0v2"></path>
+                </svg>
+            </span>
+            <span class="brand-text">
+                <span class="brand-name">校园二手街</span>
+                <span class="brand-sub">让闲置流动起来</span>
+            </span>
+        </a>
+
+        <!-- 三个 Tab：点击只切换 iframe 的 display，不刷新、不跳转 -->
+        <nav class="tabs" role="tablist" aria-label="主导航">
+            <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="discover">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="m15.5 8.5-2 5-5 2 2-5 5-2z"></path>
+                </svg>
+                <span>发现</span>
+            </button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="message">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                </svg>
+                <span>消息</span>
+            </button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-tab="profile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+                <span>我的</span>
+            </button>
+        </nav>
+
+        <button class="topbar-user" id="topbar-user" type="button" title="进入我的主页">
+            <span class="topbar-avatar" id="topbar-avatar">U</span>
+            <span class="topbar-name" id="topbar-name">未登录</span>
+        </button>
+    </div>
+</header>
+
+<!-- 内容区：每个 Tab 一个 iframe，懒加载 + display 切换 -->
+<main class="app-main" id="app-main">
+    <iframe class="app-frame active" id="frame-discover" data-src="se/se.html" src="se/se.html" title="发现"></iframe>
+    <iframe class="app-frame" id="frame-message" data-src="message/message.html" title="消息"></iframe>
+    <iframe class="app-frame" id="frame-profile" data-src="home/home.html" title="我的"></iframe>
+</main>
+
+<!-- 共享发布逻辑：主框架持有全站唯一的发布弹窗 -->
+<script src="common/publish.js"></script>
+<script>
+    (function () {
+        'use strict';
+
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+        var frames = {
+            discover: document.getElementById('frame-discover'),
+            message: document.getElementById('frame-message'),
+            profile: document.getElementById('frame-profile')
+        };
+        var titles = { discover: '发现', message: '消息', profile: '我的' };
+
+        function normalizeTab(name) {
+            return frames[name] ? name : 'discover';
+        }
+
+        /**
+         * 切换 Tab：只改变 class（display），不改变 iframe 的 src。
+         * 这样三个页面加载一次后就会一直保留状态（滚动位置、输入内容等）。
+         */
+        function activate(name, syncHash) {
+            name = normalizeTab(name);
+
+            tabs.forEach(function (tab) {
+                var isActive = tab.dataset.tab === name;
+                tab.classList.toggle('active', isActive);
+                tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            });
+
+            Object.keys(frames).forEach(function (key) {
+                var frame = frames[key];
+                var isActive = key === name;
+                frame.classList.toggle('active', isActive);
+
+                // 懒加载：第一次进入某个 Tab 时才真正加载页面
+                if (isActive && !frame.getAttribute('src')) {
+                    frame.setAttribute('src', frame.dataset.src);
+                }
+            });
+
+            document.title = titles[name] + ' · 校园二手街';
+
+            // 用 replaceState 而不是 location.href，避免刷新，也避免产生多余的浏览历史
+            if (syncHash) {
+                history.replaceState(null, '', '#' + name);
+            }
+        }
+
+        tabs.forEach(function (tab) {
+            tab.addEventListener('click', function () {
+                activate(tab.dataset.tab, true);
+            });
+        });
+
+        // 支持 #discover / #message / #profile 直达，刷新后也能停留在原来的 Tab
+        window.addEventListener('hashchange', function () {
+            activate(location.hash.slice(1), false);
+        });
+        activate(location.hash.slice(1), false);
+
+        // 右上角用户胶囊：直接进入“我的”
+        document.getElementById('topbar-user').addEventListener('click', function () {
+            activate('profile', true);
+        });
+
+        // 展示登录页写入 localStorage 的用户信息
+        var token = localStorage.getItem('token');
+        var userName = localStorage.getItem('userName') || '';
+        var topName = document.getElementById('topbar-name');
+        var topAvatar = document.getElementById('topbar-avatar');
+
+        // 后端端口（application.yml server.port = 8088），与 home.js 保持一致
+        var API_BASE = 'http://localhost:8088';
+
+        // 把后端返回的头像路径补全成完整地址，兼容旧版本保存的完整 URL
+        function resolveAvatar(path) {
+            if (!path) return '';
+            if (path.indexOf('data:') === 0) return path;
+            if (/^https?:\/\//i.test(path)) {
+                var match = path.match(/^(https?:\/\/[^\/]+)(\/.*)$/);
+                return match ? API_BASE + match[2] : path;
+            }
+            return API_BASE + (path.charAt(0) === '/' ? path : '/' + path);
+        }
+
+        // 顶栏头像：有图片就显示图片，否则显示用户名首字
+        function renderTopAvatar(url) {
+            var initial = userName ? userName.charAt(0) : '?';
+            topAvatar.textContent = '';
+
+            if (!url) {
+                topAvatar.textContent = initial;
+                return;
+            }
+
+            var img = document.createElement('img');
+            img.alt = userName || '头像';
+            img.onerror = function () {
+                img.remove();
+                topAvatar.textContent = initial;
+            };
+            img.src = url;
+            topAvatar.appendChild(img);
+        }
+
+        if (token && userName) {
+            topName.textContent = userName;
+            topAvatar.title = userName;
+            renderTopAvatar(resolveAvatar(localStorage.getItem('userAvatar')));
+        } else {
+            topName.textContent = '未登录';
+            topAvatar.textContent = '?';
+        }
+
+        // “我的”页上传头像成功后，同步刷新顶栏头像
+        window.addEventListener('message', function (event) {
+            var data = event.data;
+            if (!data || data.type !== 'sc:avatar-updated') return;
+            renderTopAvatar(resolveAvatar(data.url));
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>系统后台首页</title>
+    <!-- 引入外部 CSS -->
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<header class="top-nav">
+    <div class="logo">🚀 我的后台系统</div>
+    <div class="user-info">
+        <!-- 这里用来展示拦截器解析出的用户名 -->
+        <span>欢迎您，<strong id="welcome-name">加载中...</strong></span>
+        <button id="logout-btn" class="logout-btn">退出登录</button>
+    </div>
+</header>
+
+<div class="main-container">
+    <!-- 左侧菜单栏 -->
+    <aside class="sidebar">
+        <ul>
+            <li class="active">👤 用户管理</li>
+            <li>📦 订单管理</li>
+            <li>⚙️ 系统设置</li>
+        </ul>
+    </aside>
+
+    <!-- 右侧内容区 -->
+    <main class="content">
+        <h2>用户列表</h2>
+        <div class="toolbar">
+            <button id = "loadUserList">刷新列表</button>
+        </div>
+
+        <!-- 数据表格 -->
+        <table class="user-table">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>姓名</th>
+                <th>手机号</th>
+                <th>注册时间</th>
+                <th>操作</th>
+            </tr>
+            </thead>
+            <tbody id="table-body">
+            <!-- JS 会把数据动态渲染到这里 -->
+            <tr><td colspan="4" style="text-align: center;">正在加载数据...</td></tr>
+            </tbody>
+        </table>
+    </main>
+</div>
+
+<!-- 引入外部 JS -->
+<script src="index.js"></script>
+</body>
+</html>

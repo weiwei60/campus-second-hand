@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>消息 · 校园二手街</title>
+    <link rel="stylesheet" href="message.css">
+</head>
+<body>
+
+<main class="page">
+    <!-- 顶部四个分类入口 -->
+    <section class="quick-card" aria-label="消息分类">
+        <button class="quick-item" type="button" data-name="物流">
+            <span class="quick-icon logistics">🚚</span>
+            <span class="quick-label">物流</span>
+            <span class="quick-badge">1</span>
+        </button>
+        <button class="quick-item" type="button" data-name="通知">
+            <span class="quick-icon notice">🔔</span>
+            <span class="quick-label">通知</span>
+            <span class="quick-badge">2</span>
+        </button>
+        <button class="quick-item" type="button" data-name="聊天">
+            <span class="quick-icon chat">💬</span>
+            <span class="quick-label">聊天</span>
+        </button>
+        <button class="quick-item" type="button" data-name="系统">
+            <span class="quick-icon system">⚙️</span>
+            <span class="quick-label">系统</span>
+        </button>
+    </section>
+
+    <!-- 会话列表 -->
+    <section class="chat-card">
+        <header class="chat-head">
+            <div>
+                <h1>最近消息</h1>
+                <p>共 6 个会话</p>
+            </div>
+            <button class="read-all" type="button" id="mark-all-read">全部已读</button>
+        </header>
+
+        <ul class="chat-list" id="chat-list">
+            <li class="chat-item">
+                <span class="chat-avatar avatar-1">助</span>
+                <div class="chat-main">
+                    <div class="chat-row">
+                        <span class="chat-name">校园好物小助手</span>
+                    </div>
+                    <p class="chat-msg">你发布的商品有新买家咨询啦，快来看看吧～</p>
+                </div>
+                <div class="chat-side">
+                    <time class="chat-time">10:24</time>
+                    <span class="unread">2</span>
+                </div>
+            </li>
+
+            <li class="chat-item">
+                <span class="chat-avatar avatar-2">林</span>
+                <div class="chat-main">
+                    <div class="chat-row">
+                        <span class="chat-name">买家 · 小林</span>
+                    </div>
+                    <p class="chat-msg">同学，这个还能便宜一点吗？可以的话我今晚就来自提</p>
+                </div>
+                <div class="chat-side">
+                    <time class="chat-time">09:48</time>
+                    <span class="unread">1</span>
+                </div>
+            </li>
+
+            <li class="chat-item">
+                <span class="chat-avatar avatar-3">哲</span>
+                <div class="chat-main">
+                    <div class="chat-row">
+                        <span class="chat-name">卖家 · 阿哲</span>
+                    </div>
+                    <p class="chat-msg">好的，明天下午图书馆门口见。</p>
+                </div>
+                <div class="chat-side">
+                    <time class="chat-time">昨天</time>
+                </div>
+            </li>
+
+            <li class="chat-item">
+                <span class="chat-avatar avatar-4">物</span>
+                <div class="chat-main">
+                    <div class="chat-row">
+                        <span class="chat-name">物流助手</span>
+                    </div>
+                    <p class="chat-msg">你的包裹已到达菜鸟驿站，请及时取件。</p>
+                </div>
+                <div class="chat-side">
+                    <time class="chat-time">昨天</time>
+                </div>
+            </li>
+
+            <li class="chat-item">
+                <span class="chat-avatar avatar-5">官</span>
+                <div class="chat-main">
+                    <div class="chat-row">
+                        <span class="chat-name">官方通知</span>
+                    </div>
+                    <p class="chat-msg">校园二手街交易规范已更新，请及时查看并遵守。</p>
+                </div>
+                <div class="chat-side">
+                    <time class="chat-time">10-28</time>
+                </div>
+            </li>
+
+            <li class="chat-item">
+                <span class="chat-avatar avatar-6">系</span>
+                <div class="chat-main">
+                    <div class="chat-row">
+                        <span class="chat-name">系统消息</span>
+                    </div>
+                    <p class="chat-msg">你的实名认证已通过审核，可放心交易。</p>
+                </div>
+                <div class="chat-side">
+                    <time class="chat-time">10-25</time>
+                </div>
+            </li>
+        </ul>
+    </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="message.js"></script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的 · 校园二手街</title>
+    <link rel="stylesheet" href="../common/publish.css">
+    <link rel="stylesheet" href="home.css">
+</head>
+<body>
+
+<main class="page">
+    <!-- 个人信息卡片 -->
+    <section class="profile-card">
+        <div class="profile-main">
+            <div class="avatar">
+                <img id="avatar-img" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Felix" alt="头像" title="点击更换头像">
+                <input type="file" id="avatar-file-input" accept="image/*" style="display: none;">
+            </div>
+            <div class="profile-info">
+                <div class="profile-name-row">
+                    <h1 id="display-name">加载中...</h1>
+                    <span class="role-badge" id="user-role">普通用户</span>
+                </div>
+                <p class="profile-tip">今天也要和闲置好物相遇呀</p>
+            </div>
+        </div>
+
+        <div class="stats">
+            <div class="stat">
+                <strong id="stat-online">0</strong>
+                <span>在售</span>
+            </div>
+            <div class="stat">
+                <strong>0</strong>
+                <span>已卖出</span>
+            </div>
+            <div class="stat">
+                <strong>0</strong>
+                <span>已买到</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- 发布闲置入口：和发现页共用同一套发布逻辑 -->
+    <section class="publish-banner">
+        <div class="publish-text">
+            <span class="publish-emoji" aria-hidden="true">♻️</span>
+            <div>
+                <h2>让闲置流动起来</h2>
+                <p>拍一拍、发一发，旧物也能遇见新主人</p>
+            </div>
+        </div>
+        <button class="publish-btn" type="button" data-open-publish>＋ 发布闲置</button>
+    </section>
+
+    <!-- 功能菜单 -->
+    <section class="menu-card">
+        <h2 class="menu-title">我的服务</h2>
+        <ul class="menu-list">
+            <li class="menu-item" data-label="我的发布">
+                <span class="menu-icon icon-orange">📦</span>
+                <span class="menu-label">我的发布</span>
+                <span class="menu-count" id="menu-publish-count">0</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </li>
+            <li class="menu-item" data-label="我买到的">
+                <span class="menu-icon icon-blue">🛍️</span>
+                <span class="menu-label">我买到的</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </li>
+            <li class="menu-item" data-label="我卖出的">
+                <span class="menu-icon icon-green">💰</span>
+                <span class="menu-label">我卖出的</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </li>
+            <li class="menu-item" data-label="我的收藏">
+                <span class="menu-icon icon-yellow">⭐</span>
+                <span class="menu-label">我的收藏</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </li>
+            <li class="menu-item" data-label="设置">
+                <span class="menu-icon icon-gray">⚙️</span>
+                <span class="menu-label">设置</span>
+                <span class="chevron" aria-hidden="true">›</span>
+            </li>
+        </ul>
+    </section>
+
+    <button class="logout-btn" id="logout-btn" type="button">退出登录</button>
+    <p class="footer-tip">校园二手街 · 让每一次交易都温暖</p>
+</main>
+
+<!-- 共享发布逻辑：单独打开本页时也能弹窗；在 iframe 中则复用主框架弹窗 -->
+<script src="../common/publish.js"></script>
+<script src="home.js"></script>
+</body>
+</html>

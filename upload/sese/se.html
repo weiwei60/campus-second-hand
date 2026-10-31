@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>发现好物 - 校园二手街</title>
+    <!-- 引入之前的样式，稍后补充新样式 -->
+    <link rel="stylesheet" href="se.css">
+<!--    <link rel="stylesheet" href="../home/home.css">-->
+
+</head>
+<body>
+
+<!-- 1. 顶部导航栏 (固定在顶部) -->
+<header class="navbar">
+    <div class="nav-container">
+        <div class="logo">🎒 校园二手街</div>
+
+        <div class="search-box">
+            <input type="text" placeholder="搜索你想要的宝贝...">
+            <button>搜索</button>
+        </div>
+
+        <div class="nav-right">
+            <!-- 核心：点击这个按钮弹出发商品的框 -->
+            <button class="publish-btn" id="open-modal-btn">+ 发布闲置</button>
+            <span class="user-info">你好，<strong id="user-name">加载中...</strong></span>
+            <button class="logout-btn" id="logout-btn">退出</button>
+        </div>
+    </div>
+</header>
+
+<!-- 2. 主视觉 Banner -->
+<div class="banner">
+    <h1>让闲置游起来 ♻️</h1>
+    <p>发现身边的好物，低碳生活从二手开始</p>
+</div>
+
+<!-- 3. 商品瀑布流区 -->
+<main class="main-content">
+    <h2 class="section-title">🔥 猜你喜欢</h2>
+
+    <div class="goods-grid" id="goods-list">
+        <!-- 商品卡片由 JS 动态渲染到这里 -->
+        <div style="text-align: center; width: 100%; grid-column: 1/-1;">正在为你加载好物...</div>
+    </div>
+</main>
+
+<!-- 4. 发布商品弹窗 (默认隐藏) -->
+<div id="goods-modal" class="modal-overlay" >
+    <!-- 弹窗内容盒子 -->
+    <div class="modal-content">
+        <span id="close-modal-btn" class="close-btn">&times;</span>
+        <h3>发布新商品</h3>
+
+        <form id="goods-form">
+            <div class="form-group">
+                <label>商品名称：</label>
+                <input type="text" id="goods-name" placeholder="请输入商品名称" required>
+            </div>
+            <div class="form-group">
+                <label>商品价格：</label>
+                <input type="number" id="goods-price" step="0.01" placeholder="0.00" required>
+            </div>
+            <div class="form-group">
+                <label>库存数量：</label>
+                <input type="number" id="goods-stock" value="1" min="1" required>
+            </div>
+            <div class="form-group">
+                <label>商品描述：</label>
+                <textarea id="goods-desc" rows="3" placeholder="介绍一下你的宝贝..."></textarea>
+            </div>
+
+            <button type="submit" class="submit-btn">确认发布</button>
+        </form>
+    </div>
+</div>
+
+<script src="se.js"></script>
+</body>
+</html>

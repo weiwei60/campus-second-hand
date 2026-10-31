@@ -1,0 +1,81 @@
+/* 全局居中样式 */
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    background-color: #f0f2f5;
+    font-family: Arial, sans-serif;
+}
+
+.form-container {
+    background: white;
+    padding: 30px 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    width: 320px;
+}
+
+/* 顶部标签切换样式 */
+.tab-buttons {
+    display: flex;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ddd;
+}
+
+.tab-buttons button {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 10px;
+    font-size: 16px;
+    cursor: pointer;
+    color: #666;
+}
+
+.tab-buttons button.active {
+    color: #1677ff;
+    border-bottom: 2px solid #1677ff;
+    font-weight: bold;
+}
+
+/* 输入框样式 */
+.form-box input {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    outline: none;
+}
+
+.form-box input:focus {
+    border-color: #1677ff;
+}
+
+/* 提交按钮样式 */
+.form-box > button {
+    width: 100%;
+    padding: 12px;
+    background-color: #1677ff;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.form-box > button:hover {
+    background-color: #4096ff;
+}
+
+/* 提示信息样式（默认隐藏） */
+.message {
+    color: red;
+    text-align: center;
+    margin-bottom: 15px;
+    font-size: 14px;
+    display: none;
+}

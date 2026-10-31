@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>用户登录/注册</title>
+    <!-- 引入外部 CSS 样式 -->
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+<div class="form-container">
+    <!-- 切换按钮 -->
+    <div class="tab-buttons">
+        <button id="tab-login" class="active" onclick="switchTab('login')">登录</button>
+        <button id="tab-register" onclick="switchTab('register')">注册</button>
+    </div>
+
+    <!-- 错误/成功提示信息 -->
+    <div id="message" class="message"></div>
+
+    <!-- 登录表单 -->
+    <div id="login-form" class="form-box">
+        <input type="text" id="login-name" placeholder="请输入用户名">
+        <input type="password" id="login-password" placeholder="请输入密码">
+        <input type="text" id="login-phone" placeholder="请输入手机号">
+        <button onclick="doLogin()">登 录</button>
+    </div>
+
+    <!-- 注册表单 (默认隐藏) -->
+    <div id="register-form" class="form-box" style="display: none;">
+        <input type="text" id="reg-name" placeholder="设置用户名">
+        <input type="password" id="reg-password" placeholder="设置密码">
+        <input type="text" id="reg-phone" placeholder="输入手机号">
+        <button onclick="doRegister()">注 册</button>
+    </div>
+</div>
+
+<!-- 引入外部 JS 脚本 -->
+<script src="login.js"></script>
+</body>
+</html>

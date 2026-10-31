@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品详情 · 校园二手街</title>
+    <style>
+        :root {
+            --bg: #f5f5f5;
+            --text: #1f2329;
+            --text-2: #6b7280;
+            --muted: #9aa1ac;
+            --line: #eef0f3;
+            --price: #ff4d2e;
+            --shadow: 0 4px 16px rgba(17, 24, 39, .06);
+            --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            font-family: var(--font);
+            color: var(--text);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        button { font: inherit; }
+
+        a { color: inherit; text-decoration: none; }
+
+        .wrap {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 22px 20px 48px;
+        }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: #fff;
+            color: var(--text-2);
+            font-size: 13px;
+            box-shadow: var(--shadow);
+            transition: color .2s ease, background .2s ease;
+        }
+
+        .back:hover { color: var(--price); }
+
+        .detail-card {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            overflow: hidden;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        /* 商品图片占位 */
+        .detail-thumb {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-height: 380px;
+            color: #b3b9c2;
+            font-size: 13px;
+            background: linear-gradient(135deg, #fff4ee, #ffe7dc);
+        }
+
+        .detail-thumb svg { width: 54px; height: 54px; opacity: .75; }
+
+        .detail-thumb::after {
+            content: "图片占位";
+            position: absolute;
+            left: 16px;
+            bottom: 16px;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .8);
+            color: #9aa1ac;
+            font-size: 11px;
+        }
+
+        .detail-body {
+            display: flex;
+            flex-direction: column;
+            padding: 30px;
+        }
+
+        .tag {
+            align-self: flex-start;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: #fff1ec;
+            color: #ff5a3c;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        h1 {
+            margin-top: 12px;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1.4;
+        }
+
+        .goods-id {
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .price {
+            margin-top: 16px;
+            color: var(--price);
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: .3px;
+        }
+
+        .price em {
+            margin-right: 2px;
+            font-size: 16px;
+            font-style: normal;
+        }
+
+        .desc {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #f7f8fa;
+            color: var(--text-2);
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid var(--line);
+        }
+
+        .meta div {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .meta dt { color: var(--muted); font-size: 11px; }
+        .meta dd { font-size: 13px; font-weight: 600; }
+
+        .buy-btn {
+            margin-top: auto;
+            padding: 14px;
+            border: 0;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            background: linear-gradient(135deg, #ff8a3d, #ff4d2e);
+            box-shadow: 0 10px 20px rgba(255, 77, 46, .26);
+            transition: transform .15s ease, box-shadow .2s ease;
+        }
+
+        .buy-btn:hover { box-shadow: 0 12px 26px rgba(255, 77, 46, .36); }
+        .buy-btn:active { transform: scale(.98); }
+
+        .hint {
+            min-height: 18px;
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 12px;
+            text-align: center;
+        }
+
+        @media (max-width: 720px) {
+            .wrap { padding: 14px 12px 32px; }
+            .detail-card { grid-template-columns: 1fr; }
+            .detail-thumb { min-height: 230px; }
+            .detail-body { padding: 22px 20px; }
+            h1 { font-size: 19px; }
+            .price { font-size: 27px; }
+            .buy-btn { margin-top: 22px; }
+        }
+    </style>
+</head>
+<body>
+
+<main class="wrap">
+    <a class="back" href="../main.html#discover" id="back-link">← 返回发现</a>
+
+    <article class="detail-card">
+        <div class="detail-thumb">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+            </svg>
+            <span>商品图片</span>
+        </div>
+
+        <div class="detail-body">
+            <span class="tag">商品详情</span>
+            <h1>商品标题占位</h1>
+            <p class="goods-id" id="goods-id">商品编号：--</p>
+            <div class="price"><em>¥</em> --</div>
+
+            <p class="desc">
+                这里是商品描述占位。接入后端后，可根据地址栏中的 id 参数，
+                调用商品详情接口加载标题、价格、库存和描述。
+            </p>
+
+            <dl class="meta">
+                <div>
+                    <dt>库存</dt>
+                    <dd>--</dd>
+                </div>
+                <div>
+                    <dt>成色</dt>
+                    <dd>--</dd>
+                </div>
+                <div>
+                    <dt>交易方式</dt>
+                    <dd>校园自提</dd>
+                </div>
+            </dl>
+
+            <button class="buy-btn" type="button" id="contact-btn">联系卖家</button>
+            <p class="hint" id="hint"></p>
+        </div>
+    </article>
+</main>
+
+<script>
+    (function () {
+        'use strict';
+
+        var id = new URLSearchParams(location.search).get('id');
+        if (id) {
+            document.getElementById('goods-id').textContent = '商品编号：' + id;
+        }
+
+        // 从列表点击进入时优先返回上一页（保留主框架状态）；直接打开则回到主框架
+        document.getElementById('back-link').addEventListener('click', function (event) {
+            if (window.history.length > 1) {
+                event.preventDefault();
+                window.history.back();
+            }
+        });
+
+        document.getElementById('contact-btn').addEventListener('click', function () {
+            document.getElementById('hint').textContent = '联系卖家功能待接入后端';
+        });
+    })();
+</script>
+</body>
+</html>
