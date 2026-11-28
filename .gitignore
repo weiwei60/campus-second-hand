@@ -53,6 +53,8 @@ build/
 
 ### 用户上传文件（头像 / 商品图片） ###
 upload/
+sese/
+x.html
 goodsUpload/
 
 ### 环境与本地配置 ###
