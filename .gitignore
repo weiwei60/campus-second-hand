@@ -4,7 +4,32 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
-### STS ###
+### Spring Boot ###
+*.class
+*.log
+logs/
+log/
+*.pid
+*.hprof
+
+### Maven ###
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+
+### IntelliJ IDEA ###
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+### Eclipse / STS ###
 .apt_generated
 .classpath
 .factorypath
@@ -12,12 +37,6 @@ target/
 .settings
 .springBeans
 .sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
 
 ### NetBeans ###
 /nbproject/private/
@@ -31,3 +50,19 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### 用户上传文件（头像 / 商品图片） ###
+upload/
+goodsUpload/
+
+### 环境与本地配置 ###
+.env
+*.local.yml
+application-local.yml
+
+### 操作系统 ###
+.DS_Store
+Thumbs.db
+desktop.ini
+/src/test/
+

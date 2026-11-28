@@ -6,7 +6,7 @@
  *   1. 页面引入 common/publish.css 和 common/publish.js；
  *   2. 给任意“发布”按钮加 data-open-publish 属性：
  *        <button type="button" data-open-publish>＋ 发布闲置</button>
- *   3. 点击后自动打开同一套弹窗，并提交到后端 /user/insertGoods。
+ *   3. 点击后自动打开同一套弹窗，并提交到后端 /goods/insertGoods（支持多图）。
  *
  * 在 main.html 的 iframe 架构下如何共享：
  *   - main.html 引入了本文件，由主框架负责“渲染弹窗”；
@@ -23,8 +23,14 @@
 (function () {
     'use strict';
 
-    var API_URL = 'http://localhost:8088/user/insertGoods';
+    var API_URL = 'http://localhost:8088/goods/insertGoods';
     var OVERLAY_ID = 'sc-publish-overlay';
+
+    // 图片上传限制：与后端 multipart 配置保持一致（只收图片、单张不超过 10MB）
+    var MAX_IMAGE_COUNT = 9;
+    var MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+    // 待上传的图片文件，发布成功后清空
+    var pendingFiles = [];
 
     var overlay = null;
     var toastEl = null;
@@ -82,6 +88,18 @@
                         '<span>商品描述</span>' +
                         '<textarea name="goodsDesc" rows="3" maxlength="200" placeholder="成色、入手渠道、使用感受..."></textarea>' +
                     '</label>' +
+                    '<div class="sc-field">' +
+                        '<span>商品图片（最多 ' + MAX_IMAGE_COUNT + ' 张，第一张作为封面）</span>' +
+                        '<div class="sc-upload" id="sc-upload">' +
+                            '<label class="sc-upload-add" for="sc-image-input">' +
+                                '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">' +
+                                    '<path d="M12 5v14M5 12h14"></path>' +
+                                '</svg>' +
+                                '<span>添加图片</span>' +
+                            '</label>' +
+                            '<input class="sc-upload-input" id="sc-image-input" type="file" accept="image/*" multiple>' +
+                        '</div>' +
+                    '</div>' +
                     '<div class="sc-publish-actions">' +
                         '<button type="button" class="sc-btn ghost" data-close>取消</button>' +
                         '<button type="submit" class="sc-btn primary">确认发布</button>' +
@@ -181,6 +199,84 @@
         var form = el.querySelector('.sc-publish-form');
         var submitBtn = form.querySelector('.sc-btn.primary');
 
+        /* ---------------- 商品图片选择 ---------------- */
+        var uploadEl = el.querySelector('#sc-upload');
+        var fileInput = el.querySelector('#sc-image-input');
+        var addBtn = el.querySelector('.sc-upload-add');
+
+        // 把已选图片渲染成一排缩略图（带删除按钮）
+        function renderPreviews() {
+            // 先清掉旧缩略图，再按 pendingFiles 重新生成
+            var oldItems = uploadEl.querySelectorAll('.sc-upload-item');
+            for (var i = 0; i < oldItems.length; i++) {
+                oldItems[i].remove();
+            }
+
+            pendingFiles.forEach(function (file, index) {
+                var item = document.createElement('div');
+                item.className = 'sc-upload-item';
+
+                var img = document.createElement('img');
+                img.alt = file.name;
+                img.src = URL.createObjectURL(file);
+                // 本地预览加载后就释放内存
+                img.addEventListener('load', function () {
+                    URL.revokeObjectURL(img.src);
+                });
+
+                var removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'sc-upload-remove';
+                removeBtn.title = '移除这张图片';
+                removeBtn.textContent = '×';
+                removeBtn.addEventListener('click', function () {
+                    pendingFiles.splice(index, 1);
+                    renderPreviews();
+                });
+
+                item.appendChild(img);
+                item.appendChild(removeBtn);
+                uploadEl.insertBefore(item, addBtn);
+            });
+
+            // 达到上限就隐藏“添加图片”按钮
+            addBtn.hidden = pendingFiles.length >= MAX_IMAGE_COUNT;
+        }
+
+        // 清空已选图片（发布成功后调用）
+        function resetImages() {
+            pendingFiles = [];
+            renderPreviews();
+        }
+
+        fileInput.addEventListener('change', function () {
+            var files = Array.prototype.slice.call(fileInput.files || []);
+            for (var i = 0; i < files.length; i++) {
+                var file = files[i];
+
+                if (pendingFiles.length >= MAX_IMAGE_COUNT) {
+                    toast('最多上传 ' + MAX_IMAGE_COUNT + ' 张图片');
+                    break;
+                }
+                // 只接收图片类型
+                if (!file.type || file.type.indexOf('image/') !== 0) {
+                    toast('「' + file.name + '」不是图片文件');
+                    continue;
+                }
+                // 与后端 multipart 单文件上限保持一致（10MB）
+                if (file.size > MAX_IMAGE_SIZE) {
+                    toast('「' + file.name + '」超过 10MB，请压缩后再传');
+                    continue;
+                }
+                pendingFiles.push(file);
+            }
+            // 清空 input，方便重复选择同一张图片
+            fileInput.value = '';
+            renderPreviews();
+        });
+
+        renderPreviews();
+
         form.addEventListener('submit', function (event) {
             event.preventDefault();
 
@@ -226,6 +322,11 @@
             formData.append('stock', String(stock));
             formData.append('description', description);
 
+            // 多图上传：后端参数名 files（MultipartFile[]）
+            pendingFiles.forEach(function (file) {
+                formData.append('files', file);
+            });
+
             var originalText = submitBtn.textContent;
             submitBtn.disabled = true;
             submitBtn.textContent = '发布中...';
@@ -261,6 +362,7 @@
                         };
                         close();
                         form.reset();
+                        resetImages();
                         notifyPublished(goods);
                     } else {
                         toast(data.msg || '发布失败，请稍后再试');

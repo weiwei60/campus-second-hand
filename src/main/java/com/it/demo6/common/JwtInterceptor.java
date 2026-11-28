@@ -26,7 +26,8 @@ public class JwtInterceptor implements HandlerInterceptor {
 
         // 1.1 头像等上传后的静态图片必须放行：<img> 标签发起的请求无法携带 Authorization，
         //     否则图片会返回 401，前端看起来就是“上传成功但头像不显示”
-        if (requestURI.startsWith("/upload/")) return true;
+        //     /goodsUpload/ 是商品图片目录，同样必须放行
+        if (requestURI.startsWith("/upload/") || requestURI.startsWith("/goodsUpload/")) return true;
 
         // 2. 拿 Token
         String token = request.getHeader("Authorization");

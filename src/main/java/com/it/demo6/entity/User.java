@@ -24,5 +24,8 @@ public class User {
     private String setTime;
     private String role;
     private String avatar;
+    @JsonIgnore
+    private String oldPassword;
+    private Integer status;
 
 }

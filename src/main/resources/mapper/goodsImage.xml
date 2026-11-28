@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.demo6.mapper.GoodsImageMapper">
+
+    <!-- 按商品 ID 查图片，id 升序保证第一张就是发布时选择的第一张（封面） -->
+    <select id="selectByGoodsId" resultType="com.it.demo6.entity.GoodsImage">
+        select id          as id,
+               goods_id    as goodsId,
+               image_url   as imageUrl
+        from goods_image
+        where goods_id = #{goodsId}
+        order by id asc
+    </select>
+
+    <!-- 批量删图：goods_id 与 id 双重限定，只能删属于该商品的图片记录 -->
+    <delete id="deleteByIds">
+        delete from goods_image
+        where goods_id = #{goodsId}
+          and id in
+        <foreach collection="ids" item="imgId" open="(" separator="," close=")">
+            #{imgId}
+        </foreach>
+    </delete>
+
+</mapper>

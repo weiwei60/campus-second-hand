@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>我的 · 校园二手街</title>
     <link rel="stylesheet" href="../common/publish.css">
-    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="home.css?v=20261123a">
 </head>
 <body>
 
@@ -14,7 +14,7 @@
     <section class="profile-card">
         <div class="profile-main">
             <div class="avatar">
-                <img id="avatar-img" src="https://api.dicebear.com/7.x/adventurer/svg?seed=Felix" alt="头像" title="点击更换头像">
+                <img id="avatar-img" src="http://localhost:8088/upload/img.png" alt="头像" title="点击更换头像">
                 <input type="file" id="avatar-file-input" accept="image/*" style="display: none;">
             </div>
             <div class="profile-info">
@@ -36,7 +36,7 @@
                 <span>已卖出</span>
             </div>
             <div class="stat">
-                <strong>0</strong>
+                <strong id="stat-bought">0</strong>
                 <span>已买到</span>
             </div>
         </div>
@@ -77,6 +77,7 @@
             <li class="menu-item" data-label="我的收藏">
                 <span class="menu-icon icon-yellow">⭐</span>
                 <span class="menu-label">我的收藏</span>
+                <span class="menu-count" id="menu-favorite-count">0</span>
                 <span class="chevron" aria-hidden="true">›</span>
             </li>
             <li class="menu-item" data-label="设置">
@@ -87,12 +88,167 @@
         </ul>
     </section>
 
+    <!-- 我的发布：点击上方“我的发布”菜单项展开，卡片流展示当前用户发布的商品 -->
+    <section class="my-goods-card" id="my-goods-panel" hidden>
+        <div class="my-goods-head">
+            <h2 class="my-goods-title">我的发布</h2>
+            <span class="my-goods-total" id="my-goods-total">共 0 件</span>
+        </div>
+        <p class="my-goods-tip" id="my-goods-tip" hidden>还没有发布任何闲置，点击上方“发布闲置”试试～</p>
+        <div class="my-goods-grid" id="my-goods-grid"></div>
+    </section>
+
+    <!-- 我买到的：点击“我买到的”菜单项展开，卡片式订单列表 -->
+    <section class="my-orders-card" id="my-orders-panel" hidden>
+        <div class="my-orders-head">
+            <h2 class="my-orders-title">我买到的</h2>
+            <span class="my-orders-total" id="my-orders-total">共 0 笔</span>
+        </div>
+        <p class="my-orders-tip" id="my-orders-tip" hidden>还没有买到的宝贝，去发现页逛逛吧～</p>
+        <div class="my-orders-list" id="my-orders-list"></div>
+    </section>
+
+    <!-- 我的收藏：点击“我的收藏”菜单项展开，卡片流展示收藏的商品 -->
+    <section class="my-goods-card" id="my-favorite-panel" hidden>
+        <div class="my-goods-head">
+            <h2 class="my-goods-title">我的收藏</h2>
+            <span class="my-goods-total" id="my-favorite-total">共 0 件</span>
+        </div>
+        <p class="my-goods-tip" id="my-favorite-tip" hidden>还没有收藏任何商品，去发现页逛逛，点亮星星吧～</p>
+        <div class="my-goods-grid" id="my-favorite-grid"></div>
+    </section>
+
     <button class="logout-btn" id="logout-btn" type="button">退出登录</button>
     <p class="footer-tip">校园二手街 · 让每一次交易都温暖</p>
 </main>
 
+<!-- 设置弹窗：主面板（列表） + 三个子面板（修改个人信息 / 账号安全 / 关于我们） -->
+<div class="sc-publish-overlay" id="settings-overlay">
+    <section class="sc-publish-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+        <header class="sc-publish-head settings-head">
+            <button type="button" class="settings-back" id="settings-back" aria-label="返回设置" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 18l-6-6 6-6"></path>
+                </svg>
+            </button>
+            <div class="settings-head-text">
+                <h3 id="settings-title">设置</h3>
+                <p id="settings-subtitle">管理你的账号与个人信息</p>
+            </div>
+            <button type="button" class="sc-publish-close" data-settings-close aria-label="关闭设置">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                </svg>
+            </button>
+        </header>
+
+        <div class="settings-pages">
+            <!-- 主面板：设置项列表 -->
+            <div class="settings-page is-active" id="settings-main">
+                <ul class="settings-list">
+                    <li class="settings-item" data-settings-target="profile" role="button" tabindex="0">
+                        <span class="settings-item-icon" aria-hidden="true">🙍</span>
+                        <span class="settings-item-info">
+                            <span class="settings-item-label">修改个人信息</span>
+                            <span class="settings-item-desc">姓名、手机号</span>
+                        </span>
+                        <span class="settings-item-value" id="settings-main-name">--</span>
+                        <span class="chevron" aria-hidden="true">›</span>
+                    </li>
+                    <li class="settings-item" data-settings-target="security" role="button" tabindex="0">
+                        <span class="settings-item-icon" aria-hidden="true">🔒</span>
+                        <span class="settings-item-info">
+                            <span class="settings-item-label">账号安全</span>
+                            <span class="settings-item-desc">修改登录密码</span>
+                        </span>
+                        <span class="chevron" aria-hidden="true">›</span>
+                    </li>
+                    <li class="settings-item" data-settings-target="about" role="button" tabindex="0">
+                        <span class="settings-item-icon" aria-hidden="true">ℹ️</span>
+                        <span class="settings-item-info">
+                            <span class="settings-item-label">关于我们</span>
+                            <span class="settings-item-desc">校园二手街</span>
+                        </span>
+                        <span class="settings-item-value" id="settings-main-version">v1.0.0</span>
+                        <span class="chevron" aria-hidden="true">›</span>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- 子面板：修改个人信息（后端无 school 字段，不提供学校输入框） -->
+            <div class="settings-page" id="settings-profile" hidden>
+                <form class="settings-form" id="settings-profile-form" novalidate>
+                    <div class="settings-body">
+                        <label class="sc-field">
+                            <span>姓名</span>
+                            <input type="text" id="settings-name" name="name" maxlength="10"
+                                   placeholder="请输入姓名（最多 10 个字）" autocomplete="off">
+                        </label>
+                        <label class="sc-field">
+                            <span>手机号</span>
+                            <input type="tel" id="settings-phone" name="phone" maxlength="11" inputmode="numeric"
+                                   placeholder="请输入 11 位手机号" autocomplete="off">
+                        </label>
+                        <p class="settings-hint">姓名最多 10 个字；手机号需为 11 位且不能与他人重复。</p>
+                    </div>
+                    <footer class="settings-footer">
+                        <button type="submit" class="sc-btn primary" id="settings-profile-save">保存修改</button>
+                    </footer>
+                </form>
+            </div>
+
+            <!-- 子面板：账号安全 -->
+            <div class="settings-page" id="settings-security" hidden>
+                <form class="settings-form" id="settings-security-form" novalidate>
+                    <div class="settings-body">
+                        <label class="sc-field">
+                            <span>旧密码</span>
+                            <input type="password" id="settings-old-password" name="oldPassword"
+                                   placeholder="请输入当前密码" autocomplete="current-password">
+                        </label>
+                        <label class="sc-field">
+                            <span>新密码</span>
+                            <input type="password" id="settings-new-password" name="newPassword"
+                                   placeholder="至少 8 位，仅限字母、数字和 @%?" autocomplete="new-password">
+                        </label>
+                        <label class="sc-field">
+                            <span>确认新密码</span>
+                            <input type="password" id="settings-confirm-password"
+                                   placeholder="请再次输入新密码" autocomplete="new-password">
+                        </label>
+                        <p class="settings-hint">修改成功后需要重新登录。</p>
+                    </div>
+                    <footer class="settings-footer">
+                        <button type="submit" class="sc-btn primary" id="settings-security-save">确认修改密码</button>
+                    </footer>
+                </form>
+            </div>
+
+            <!-- 子面板：关于我们（静态信息） -->
+            <div class="settings-page" id="settings-about" hidden>
+                <div class="settings-body settings-about">
+                    <div class="about-logo" aria-hidden="true">♻️</div>
+                    <h4>校园二手街</h4>
+                    <p class="about-version">版本 v1.0.0</p>
+                    <div class="about-list">
+                        <div class="about-row"><span>前端</span><span>原生 HTML / CSS / JavaScript</span></div>
+                        <div class="about-row"><span>后端</span><span>Spring Boot + MyBatis-Plus</span></div>
+                        <div class="about-row"><span>服务地址</span><span>localhost:8088</span></div>
+                    </div>
+                    <p class="about-copy">让每一次交易都温暖</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- 头像地址统一处理：null 兜底默认头像 + 域名拼接 -->
+<script src="../common/avatar.js"></script>
+<!-- 商品图片地址处理：拼接后端域名 + 默认图兜底 -->
+<script src="../common/image.js"></script>
 <!-- 共享发布逻辑：单独打开本页时也能弹窗；在 iframe 中则复用主框架弹窗 -->
 <script src="../common/publish.js"></script>
-<script src="home.js"></script>
+<script src="home.js?v=20261123a"></script>
 </body>
 </html>

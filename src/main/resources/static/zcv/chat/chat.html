@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>聊天 · 校园二手街</title>
+    <link rel="stylesheet" href="chat.css">
+</head>
+<body>
+
+<main class="chat-app" id="chat-app">
+    <!-- ==================== 聊天面板 ==================== -->
+    <section class="chat-panel" aria-label="聊天窗口">
+        <header class="chat-header">
+            <button class="icon-btn" id="back-btn" type="button" aria-label="返回上一页">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6"></path>
+                </svg>
+            </button>
+
+            <span class="peer-avatar tone-1" id="peer-avatar">聊</span>
+            <div class="peer-info">
+                <h2 class="peer-name" id="peer-name">聊天</h2>
+                <p class="peer-status is-connecting" id="peer-status">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="status-text">连接中…</span>
+                </p>
+            </div>
+
+            <!-- 顶部关联商品卡片：从 /goods/detail 拉取真实数据后展示 -->
+            <a class="goods-chip" id="goods-chip" href="#" title="查看商品详情" hidden>
+                <img class="goods-thumb" id="goods-thumb" alt="关联商品">
+                <span class="goods-meta">
+                    <span class="goods-title" id="goods-title">关联商品</span>
+                    <span class="goods-price" id="goods-price"></span>
+                </span>
+            </a>
+        </header>
+
+        <!-- 消息滚动区：空状态与消息列表互斥展示 -->
+        <div class="message-scroll" id="message-scroll">
+            <div class="chat-empty" id="chat-empty">
+                <span class="chat-empty-icon" aria-hidden="true">💬</span>
+                <p class="chat-empty-title" id="chat-empty-title">还没有聊天记录</p>
+                <p class="chat-empty-desc" id="chat-empty-desc">发条消息，打个招呼吧～</p>
+                <div class="chat-starters" id="chat-starters">
+                    <button class="starter-chip" type="button">这个还在吗？</button>
+                    <button class="starter-chip" type="button">可以便宜一点吗？</button>
+                    <button class="starter-chip" type="button">什么时候方便自提？</button>
+                </div>
+            </div>
+            <div class="message-list" id="message-list"></div>
+        </div>
+
+        <button class="scroll-bottom" id="scroll-bottom" type="button" aria-label="回到最新消息" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+            </svg>
+        </button>
+
+        <!-- 底部输入区 -->
+        <footer class="composer">
+            <div class="composer-toolbar">
+                <button class="tool-btn" id="emoji-btn" type="button" aria-label="插入表情">
+                    <span aria-hidden="true">😊</span>表情
+                </button>
+                <span class="composer-hint">Enter 发送 · Shift + Enter 换行</span>
+                <span class="composer-count" id="composer-count">0/500</span>
+            </div>
+            <div class="composer-body">
+                <textarea class="msg-input" id="msg-input" rows="1" maxlength="500"
+                          placeholder="输入消息…"></textarea>
+                <button class="send-btn" id="send-btn" type="button" disabled>发送</button>
+            </div>
+            <div class="emoji-panel" id="emoji-panel" hidden></div>
+        </footer>
+    </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- 头像/图片地址统一拼接后端域名，null 时兜底默认头像 -->
+<script src="../common/avatar.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>

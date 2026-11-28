@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.demo6.mapper.GoodsMapper">
+    <insert id="insertImg" useGeneratedKeys="true" keyProperty="id">
+        insert into goods_image(goods_id,image_url) values(#{goodsId},#{imageUrl})
+    </insert>
+
+    <insert id="insertGoods" useGeneratedKeys="true" keyProperty="id">
+
+        insert into goods(name,description,price,stock,create_time,user_id) values (#{name},#{description},#{price},#{stock},#{createTime},#{userId})
+    </insert>
+
+    <!-- 商品公共字段：LEFT JOIN it 用户表带出发布人昵称 userName -->
+    <sql id="goodsColumns">
+        select g.id            as id,
+               g.name          as name,
+               g.description   as description,
+               g.price         as price,
+               g.stock         as stock,
+               g.user_id       as userId,
+               g.create_time   as createTime,
+               g.status        as status,
+               u.user_name     as userName
+        from goods g
+        left join it u on g.user_id = u.user_id
+    </sql>
+
+    <!--
+        全站商品列表：按创建时间倒序
+        注意：create_time 存的是 varchar（如“2026年11月1日 19:00:19”），直接字符串排序会错序，
+        而 goods.id 自增且与发布时间正相关，所以用 id 倒序等价于“最新发布在最前”
+        必须复用 goodsColumns（LEFT JOIN it）带出 userName，否则发现页卡片全部显示“匿名用户”
+    -->
+    <select id="selectByPage" resultType="com.it.demo6.entity.Goods">
+        <include refid="goodsColumns"/>
+        where g.status = 0
+        order by g.id desc
+        limit #{offset},#{pageSize}
+    </select>
+
+    <update id="updateGoods">
+        update goods
+        set name = #{name}, description = #{description}, price = #{price}, stock = #{stock}
+        where id = #{id}
+    </update>
+    <!-- 我的发布：只查当前登录用户发布的商品 -->
+    <select id="selectByUserId" resultType="com.it.demo6.entity.Goods">
+        <include refid="goodsColumns"/>
+        where g.user_id = #{userId}
+        order by g.id desc
+    </select>
+
+    <!-- 商品详情：按主键查单个商品 -->
+    <select id="selectById" resultType="com.it.demo6.entity.Goods">
+        <include refid="goodsColumns"/>
+        where g.id = #{id}
+        limit 1
+    </select>
+    <!-- 下标改成 <= 0：无论 MySQL 先取新值还是旧值，结果都一致；库存扣到 0 即标记已售出 -->
+    <update id="deductStock">
+        UPDATE goods SET stock = stock - 1 ,status=if(stock-1 &lt;= 0,1,0) WHERE id = #{goodsId} AND stock > 0
+    </update>
+<update id="updateGoodsStatus">
+    UPDATE goods SET status = 1 WHERE id = #{goodsId}
+</update>
+
+
+    <!-- 模糊查询商品列表（带分页） -->
+    <select id="searchGoods" resultType="com.it.demo6.entity.Goods">
+        SELECT
+        g.id,
+        g.name,
+        g.description,
+        g.price,
+        g.stock,
+        g.user_id AS userId,
+        g.create_time AS createTime,
+        u.user_name AS userName
+        FROM goods g
+        LEFT JOIN it u ON g.user_id = u.user_id
+        <where>
+            <!-- 动态 SQL：如果传了 keyword，就同时查名字和描述 -->
+            <if test="keyword != null and keyword != ''">
+                AND (
+                g.name LIKE CONCAT('%', #{keyword}, '%')
+                OR
+                g.description LIKE CONCAT('%', #{keyword}, '%')
+                )
+            </if>
+            <!-- 只查在售的商品（可选） -->
+            AND g.status = 0
+        </where>
+        ORDER BY g.create_time DESC
+        LIMIT #{offset}, #{pageSize}
+    </select>
+</mapper>

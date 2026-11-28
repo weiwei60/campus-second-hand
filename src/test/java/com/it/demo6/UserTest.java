@@ -1,6 +1,7 @@
 package com.it.demo6;
 
 import com.it.demo6.entity.User;
+import com.it.demo6.mapper.AdminMapper;
 import com.it.demo6.mapper.UserMapper;
 import com.it.demo6.service.UserService;
 import org.junit.jupiter.api.Test;
@@ -16,7 +17,7 @@ public class UserTest {
     private UserService userService; // 注入你的 Service
 
     @Autowired
-    private UserMapper userMapper;   // 注入你的 Mapper
+    private AdminMapper adminMapper;   // 注入你的 Mapper
 
     // ==========================================
     // 测试 1：排查 TooManyResultsException 的元凶
@@ -30,11 +31,10 @@ public class UserTest {
         String testName = "admin"; 
         String testPhone = "13345678900"; 
 
-        // 调用你之前报错的那个方法（注意：如果你 Mapper 里返回的是 User，这里会报错，
-        // 如果报错了，说明确实查出多条。你要去 Mapper 里临时加个返回 List 的方法）
+        // 调用你之前报错的那个方法（selectUserList 返回的是 List<User>，不能当单条 User 接收）
         try {
-            User u = userMapper.selectUserList();
-            System.out.println("查到的单条数据：" + u);
+            List<User> list = adminMapper.selectUserList();
+            System.out.println("查到的数据条数：" + (list == null ? 0 : list.size()));
         } catch (Exception e) {
             System.out.println("❌ 报错了！果然查出了多条数据！错误信息：" + e.getMessage());
         }
