@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.demo6.mapper.ChatMessageMapper">
+   <!-- useGeneratedKeys：自增主键回写到 msg.id，推送前端时才能带上消息 id；
+        原来标签后多了一个 "/" 会被当成 SQL 文本，导致发消息时 SQL 语法错误 -->
+   <insert id="insertMessage" useGeneratedKeys="true" keyProperty="id">
+       INSERT INTO chat_message (sender_id, receiver_id, goods_id, content)
+       VALUES (#{senderId}, #{receiverId}, #{goodsId}, #{content})
+   </insert>
+
+<select id="findChatHistory" resultType="com.it.demo6.entity.ChatMessage">
+    SELECT * FROM chat_message
+    WHERE goods_id = #{goodsId}
+    AND ((sender_id = #{userId} AND receiver_id = #{otherId})
+      OR (sender_id = #{otherId} AND receiver_id = #{userId}))
+    ORDER BY create_time ASC
+</select>
+
+<!--
+    会话列表：一个会话 = 一个商品 + 一个对方用户
+    1. 先筛出与我有关的消息，用 ROW_NUMBER() 在每个会话内按时间倒序编号；
+    2. 外层只取 rn = 1，也就是每个会话的最新一条；
+    3. LEFT JOIN it 取对方昵称/头像，LEFT JOIN goods 取商品标题；
+    4. 未读数单独按「商品 + 发送人」聚合，避免被最新一条消息的筛选影响。
+-->
+<select id="selectMySessions" resultType="com.it.demo6.entity.ChatSession">
+    SELECT
+        m.goods_id      AS goods_id,
+        m.other_id      AS other_id,
+        u.user_name     AS user_name,
+        u.avatar        AS avatar,
+        g.name          AS goods_name,
+        m.content       AS last_content,
+        m.create_time   AS last_time,
+        IFNULL(unread.unread_count, 0) AS unread_count
+    FROM (
+        SELECT
+            cm.id,
+            cm.goods_id,
+            cm.sender_id,
+            cm.receiver_id,
+            cm.content,
+            cm.create_time,
+            CASE
+                WHEN cm.sender_id = #{userId} THEN cm.receiver_id
+                ELSE cm.sender_id
+            END AS other_id,
+            ROW_NUMBER() OVER (
+                PARTITION BY cm.goods_id,
+                             CASE WHEN cm.sender_id = #{userId} THEN cm.receiver_id ELSE cm.sender_id END
+                ORDER BY cm.create_time DESC, cm.id DESC
+            ) AS rn
+        FROM chat_message cm
+        WHERE cm.sender_id = #{userId} OR cm.receiver_id = #{userId}
+    ) m
+    LEFT JOIN `it` u ON u.user_id = m.other_id
+    LEFT JOIN goods g ON g.id = m.goods_id
+    LEFT JOIN (
+        SELECT goods_id, sender_id, COUNT(*) AS unread_count
+        FROM chat_message
+        WHERE receiver_id = #{userId} AND is_read = 0
+        GROUP BY goods_id, sender_id
+    ) unread ON unread.goods_id = m.goods_id AND unread.sender_id = m.other_id
+    WHERE m.rn = 1
+    ORDER BY m.create_time DESC, m.id DESC
+</select>
+
+<!-- 进入某个会话后，把对方发给我的未读消息清零 -->
+<update id="markRead">
+    UPDATE chat_message
+    SET is_read = 1
+    WHERE receiver_id = #{userId}
+      AND sender_id = #{otherId}
+      AND goods_id = #{goodsId}
+      AND is_read = 0
+</update>
+
+<!-- “全部已读”：把我的所有未读消息清零 -->
+<update id="markAllRead">
+    UPDATE chat_message
+    SET is_read = 1
+    WHERE receiver_id = #{userId} AND is_read = 0
+</update>
+
+
+
+
+
+
+
+</mapper>

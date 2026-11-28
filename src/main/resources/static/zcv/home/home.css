@@ -357,3 +357,479 @@ ul { list-style: none; }
 #avatar-img:hover {
     opacity: 0.8;
 }
+
+/* ==================== 我的发布（卡片流） ==================== */
+.my-goods-card {
+    margin-top: 16px;
+    padding: 18px 20px 20px;
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    animation: rise .35s ease both;
+}
+
+.my-goods-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.my-goods-title {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.my-goods-total {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.my-goods-tip {
+    padding: 26px 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.my-goods-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.my-goods-item {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.my-goods-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(17, 24, 39, .10);
+}
+
+.my-goods-thumb {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #f3f4f6;
+}
+
+.my-goods-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.my-goods-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px 12px;
+}
+
+.my-goods-name {
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.my-goods-price {
+    color: var(--primary-deep);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+@media (max-width: 560px) {
+    .my-goods-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ==================== 我的收藏：卡片右上角取消收藏星标 ==================== */
+.fav-card { position: relative; }
+
+.fav-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .92);
+    box-shadow: 0 2px 8px rgba(17, 24, 39, .16);
+    color: #f5a623;
+    font-size: 16px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform .15s ease, background .2s ease;
+}
+
+.fav-remove:hover {
+    background: #fff;
+    transform: scale(1.08);
+}
+
+.fav-remove:active { transform: scale(.92); }
+
+/* ==================== 我买到的（订单卡片流） ==================== */
+.my-orders-card {
+    margin-top: 16px;
+    padding: 18px 20px 20px;
+    background: var(--card);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    animation: rise .35s ease both;
+}
+
+.my-orders-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.my-orders-title { font-size: 15px; font-weight: 800; }
+.my-orders-total { color: var(--muted); font-size: 12px; }
+
+.my-orders-tip {
+    padding: 26px 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+}
+
+.my-orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 单张订单：白底 + 圆角 + 细边框，悬停微浮起 */
+.order-card {
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(17, 24, 39, .08);
+}
+
+/* 卡片顶部：订单号 + 状态文字 */
+.order-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-bottom: 1px solid #f5f6f8;
+}
+
+.order-no {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.order-status { flex: 0 0 auto; font-size: 12px; font-weight: 800; }
+.order-status.is-pending { color: #ff4d2e; }  /* 0 待付款：红 */
+.order-status.is-paid { color: #12a150; }     /* 1 已付款：绿 */
+.order-status.is-shipped { color: #1a73e8; }  /* 2 已发货：蓝 */
+.order-status.is-done { color: #9aa1ac; }     /* 3 已完成：灰 */
+.order-status.is-cancel { color: #9aa1ac; }   /* 4 已取消：灰 */
+
+/* 卡片中部：左侧商品首图 + 右侧名称与金额 */
+.order-card-body {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+}
+
+.order-thumb {
+    flex: 0 0 auto;
+    width: 82px;
+    height: 82px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #f3f4f6;
+}
+
+.order-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.order-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.order-goods-name {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.45;
+    word-break: break-all;
+}
+
+.order-time { color: var(--muted); font-size: 12px; }
+
+.order-price-row {
+    margin-top: auto;
+    color: var(--text-2);
+    font-size: 12px;
+    text-align: right;
+}
+
+.order-price-row em {
+    margin-left: 4px;
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary-deep);
+}
+
+.order-price-row strong {
+    color: var(--primary-deep);
+    font-size: 18px;
+    font-weight: 800;
+}
+
+/* 卡片底部：仅待付款时出现“去支付” */
+.order-card-foot {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0 14px 14px;
+}
+
+.order-pay-btn {
+    padding: 8px 22px;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    background: linear-gradient(135deg, #ff8a3d, #ff4d2e);
+    box-shadow: 0 6px 14px rgba(255, 77, 46, .26);
+    transition: transform .15s ease, box-shadow .2s ease;
+}
+
+.order-pay-btn:hover { box-shadow: 0 8px 18px rgba(255, 77, 46, .36); }
+.order-pay-btn:active { transform: scale(.97); }
+
+@media (max-width: 560px) {
+    .order-thumb { width: 72px; height: 72px; }
+    .order-price-row strong { font-size: 17px; }
+}
+
+/* ==================== 设置弹窗（主面板 + 子面板） ==================== */
+/* 弹窗外壳复用 common/publish.css 的 .sc-* 样式，这里改成微信式“列表 → 二级页”结构 */
+.settings-modal {
+    width: 560px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* 标题区固定：返回按钮 + 标题 + 关闭按钮 */
+.settings-modal .sc-publish-head {
+    margin-bottom: 0;
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--line);
+}
+
+.settings-head-text {
+    flex: 1;
+    min-width: 0;
+}
+
+/* 子面板返回按钮：默认隐藏，进入子面板后显示 */
+.settings-back {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    margin-left: -6px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.settings-back:hover { background: #f2f3f5; }
+.settings-back[hidden] { display: none; }
+.settings-back svg { width: 20px; height: 20px; }
+
+/* 页面容器：同一时间只展示一页 */
+.settings-page { display: block; }
+.settings-page[hidden] { display: none; }
+
+/* 进入子页时轻微滑入，体现层级切换 */
+.settings-page.is-active { animation: settings-page-in .22s ease both; }
+
+@keyframes settings-page-in {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+/* ---------- 主面板：设置项列表 ---------- */
+.settings-list {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+}
+
+.settings-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    background: transparent;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+
+.settings-item:hover { background: #f7f8fa; }
+.settings-item:focus-visible { outline: 2px solid rgba(255, 90, 60, .55); outline-offset: -2px; }
+.settings-item + .settings-item { border-top: 1px solid #f0f1f3; }
+
+.settings-item-icon {
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: #fff1ec;
+    font-size: 17px;
+}
+
+.settings-item-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.settings-item-label { color: var(--text); font-size: 14px; font-weight: 700; }
+.settings-item-desc { color: var(--muted); font-size: 12px; }
+
+.settings-item-value {
+    max-width: 140px;
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 13px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.settings-item .chevron { color: #c2c5cc; font-size: 18px; line-height: 1; }
+
+/* ---------- 子面板：表单 ---------- */
+.settings-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+/* 内容区可滚动，保证底部按钮始终可见 */
+.settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    max-height: min(62vh, 460px);
+    padding: 20px 24px;
+    overflow-y: auto;
+}
+
+.settings-hint {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* 底部固定按钮区 */
+.settings-footer {
+    display: flex;
+    gap: 12px;
+    padding: 14px 24px calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line);
+    background: #fff;
+}
+
+.settings-footer .sc-btn { flex: 1; height: 44px; }
+
+/* ---------- 关于我们 ---------- */
+.settings-about {
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+}
+
+.about-logo { font-size: 40px; line-height: 1; }
+.settings-about h4 { color: var(--text); font-size: 17px; font-weight: 800; }
+.about-version { color: var(--muted); font-size: 12px; }
+
+.about-list {
+    width: 100%;
+    margin-top: 8px;
+    border-top: 1px solid #f0f1f3;
+}
+
+.about-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid #f0f1f3;
+    font-size: 13px;
+}
+
+.about-row span:first-child { color: var(--muted); }
+.about-row span:last-child { color: var(--text-2); }
+.about-copy { margin-top: 10px; color: #b9bcc4; font-size: 12px; }
+
+/* 窄屏：弹窗接近全宽，列表与表单留白收窄 */
+@media (max-width: 560px) {
+    .settings-modal .sc-publish-head,
+    .settings-body,
+    .settings-footer,
+    .settings-item {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+}

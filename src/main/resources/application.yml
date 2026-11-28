@@ -1,16 +1,19 @@
-
 server:
   port: 8088  # 后端启动的端口
 
 spring:
   application:
     name: demo-project # 项目名称（可选）
+  data:
+    redis:
+      host: localhost
+      port: 6379
 
-  # 头像上传：前端限制 2MB，这里同步放宽，避免 1~2MB 的图片被 Tomcat 提前拒绝
+  # 头像上传：
   servlet:
     multipart:
-      max-file-size: 2MB
-      max-request-size: 5MB
+      max-file-size: 20MB
+      max-request-size: 50MB
 
   datasource:
     # 1. 数据库驱动（MySQL 8 固定写法）
@@ -21,7 +24,7 @@ spring:
     url: jdbc:mysql://localhost:3306/itheima?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
     # 3. 数据库用户名和密码（换成你自己的）
     username: root
-    password: rbr2007102
+    password: 12345678
 
 # MyBatis 配置
 mybatis:
@@ -38,6 +41,9 @@ mybatis:
 
 file:
   upload-dir: D:/java/projects/demo6/upload/
+  # 商品图片保存目录，对应 WebMvcConfig 中的 /goodsUpload/** 静态资源映射
+  goods-upload-dir: D:/java/projects/demo6/goodsUpload/
+
 
 
 deepseek:

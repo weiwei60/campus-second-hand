@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>发现好物 · 校园二手街</title>
     <link rel="stylesheet" href="../common/publish.css">
-    <link rel="stylesheet" href="se.css">
+    <link rel="stylesheet" href="se.css?v=20261115b">
 </head>
 <body>
 
@@ -18,7 +18,8 @@
                 <path d="m20 20-3.5-3.5"></path>
             </svg>
             <input type="search" id="search-input" placeholder="搜索你想要的宝贝..." autocomplete="off" aria-label="搜索商品">
-            <button type="submit">搜索</button>
+            <!-- 搜索按钮：点击后触发后端模糊搜索（/goods/search） -->
+            <button type="submit" id="search-btn">搜索</button>
         </form>
     </div>
 
@@ -31,117 +32,13 @@
             <span class="section-tag">每日上新</span>
         </div>
 
-        <!-- 商品流式网格：6 个空白占位卡片，点击进入商品详情 -->
-        <div class="goods-grid" id="goods-grid">
-            <a class="goods-card" href="../goods/detail.html?id=1" target="_top" data-title="商品标题占位 01">
-                <div class="goods-thumb">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <path d="m21 15-5-5L5 21"></path>
-                    </svg>
-                    <span>图片占位</span>
-                </div>
-                <div class="goods-body">
-                    <h2 class="goods-title">商品标题占位 01</h2>
-                    <div class="goods-foot">
-                        <span class="goods-price"><em>¥</em> --</span>
-                        <span class="goods-time">刚刚</span>
-                    </div>
-                </div>
-            </a>
+        <!-- 加载提示：请求 /goods/list 期间显示，拿到数据后隐藏 -->
+        <p class="goods-loading" id="goods-loading">正在加载好物...</p>
 
-            <a class="goods-card" href="../goods/detail.html?id=2" target="_top" data-title="商品标题占位 02">
-                <div class="goods-thumb">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <path d="m21 15-5-5L5 21"></path>
-                    </svg>
-                    <span>图片占位</span>
-                </div>
-                <div class="goods-body">
-                    <h2 class="goods-title">商品标题占位 02</h2>
-                    <div class="goods-foot">
-                        <span class="goods-price"><em>¥</em> --</span>
-                        <span class="goods-time">刚刚</span>
-                    </div>
-                </div>
-            </a>
+        <!-- 商品网格：内容由 se.js 调用 /goods/list 后动态渲染，不再放静态假数据 -->
+        <div class="goods-grid" id="goods-grid"></div>
 
-            <a class="goods-card" href="../goods/detail.html?id=3" target="_top" data-title="商品标题占位 03">
-                <div class="goods-thumb">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <path d="m21 15-5-5L5 21"></path>
-                    </svg>
-                    <span>图片占位</span>
-                </div>
-                <div class="goods-body">
-                    <h2 class="goods-title">商品标题占位 03</h2>
-                    <div class="goods-foot">
-                        <span class="goods-price"><em>¥</em> --</span>
-                        <span class="goods-time">刚刚</span>
-                    </div>
-                </div>
-            </a>
-
-            <a class="goods-card" href="../goods/detail.html?id=4" target="_top" data-title="商品标题占位 04">
-                <div class="goods-thumb">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <path d="m21 15-5-5L5 21"></path>
-                    </svg>
-                    <span>图片占位</span>
-                </div>
-                <div class="goods-body">
-                    <h2 class="goods-title">商品标题占位 04</h2>
-                    <div class="goods-foot">
-                        <span class="goods-price"><em>¥</em> --</span>
-                        <span class="goods-time">刚刚</span>
-                    </div>
-                </div>
-            </a>
-
-            <a class="goods-card" href="../goods/detail.html?id=5" target="_top" data-title="商品标题占位 05">
-                <div class="goods-thumb">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <path d="m21 15-5-5L5 21"></path>
-                    </svg>
-                    <span>图片占位</span>
-                </div>
-                <div class="goods-body">
-                    <h2 class="goods-title">商品标题占位 05</h2>
-                    <div class="goods-foot">
-                        <span class="goods-price"><em>¥</em> --</span>
-                        <span class="goods-time">刚刚</span>
-                    </div>
-                </div>
-            </a>
-
-            <a class="goods-card" href="../goods/detail.html?id=6" target="_top" data-title="商品标题占位 06">
-                <div class="goods-thumb">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                        <path d="m21 15-5-5L5 21"></path>
-                    </svg>
-                    <span>图片占位</span>
-                </div>
-                <div class="goods-body">
-                    <h2 class="goods-title">商品标题占位 06</h2>
-                    <div class="goods-foot">
-                        <span class="goods-price"><em>¥</em> --</span>
-                        <span class="goods-time">刚刚</span>
-                    </div>
-                </div>
-            </a>
-        </div>
-
+        <!-- 空状态：没有商品或搜索无结果时显示 -->
         <div class="empty-result" id="empty-result" hidden>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
                 <circle cx="11" cy="11" r="7"></circle>
@@ -149,6 +46,13 @@
             </svg>
             <p>没有找到相关商品</p>
             <span>换个关键词试试，或者发布你的第一件闲置</span>
+        </div>
+
+        <!-- 分页控制区：固定在列表下方，上一页 / 第 X 页 共 Y 页 / 下一页 -->
+        <div class="pager" id="pager">
+            <button class="pager-btn" id="prev-btn" type="button">上一页</button>
+            <span class="pager-info" id="page-info">第 1 页 / 共 1 页</span>
+            <button class="pager-btn" id="next-btn" type="button">下一页</button>
         </div>
     </main>
 
@@ -160,7 +64,9 @@
     </button>
 </div>
 
+<!-- 图片地址统一处理：拼接后端域名 + 默认图兜底 -->
+<script src="../common/image.js"></script>
 <script src="../common/publish.js"></script>
-<script src="se.js"></script>
+<script src="se.js?v=20261115b"></script>
 </body>
 </html>

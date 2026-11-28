@@ -71,6 +71,36 @@ body {
     background-color: #4096ff;
 }
 
+/* 注册头像上传区 */
+.reg-avatar-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+#reg-avatar-preview {
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #e5e7eb;
+    background: #f3f4f6;
+    cursor: pointer;
+    transition: border-color .2s ease, opacity .2s ease;
+}
+
+#reg-avatar-preview:hover {
+    border-color: #1677ff;
+    opacity: .85;
+}
+
+.reg-avatar-tip {
+    color: #999;
+    font-size: 12px;
+}
+
 /* 提示信息样式（默认隐藏） */
 .message {
     color: red;

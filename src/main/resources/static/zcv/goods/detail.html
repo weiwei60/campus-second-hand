@@ -18,6 +18,8 @@
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
+        [hidden] { display: none !important; }
+
         body {
             min-height: 100vh;
             font-family: var(--font);
@@ -31,9 +33,11 @@
         a { color: inherit; text-decoration: none; }
 
         .wrap {
-            max-width: 960px;
+            /* 电脑端自适应：小屏收窄、大屏最多 1180px，不再固定 960px 显得局促 */
+            max-width: min(1180px, 92vw);
             margin: 0 auto;
-            padding: 22px 20px 48px;
+            /* 底部预留悬浮操作栏的高度，避免“联系卖家/立即购买”遮住编辑按钮和提示 */
+            padding: 22px 20px 118px;
         }
 
         .back {
@@ -54,45 +58,120 @@
 
         .detail-card {
             display: grid;
-            grid-template-columns: 1.05fr 1fr;
+            /* 图片区略宽，右侧信息区保持可读宽度 */
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
             overflow: hidden;
             background: #fff;
             border-radius: 20px;
             box-shadow: var(--shadow);
         }
 
-        /* 商品图片占位 */
-        .detail-thumb {
+        /* ==================== 左侧：原生轮播图 ==================== */
+        .gallery {
             position: relative;
+            overflow: hidden;
+            /* 轮播高度跟随屏幕宽度自适应：普通笔记本约 450px，大屏最高 580px */
+            min-height: clamp(400px, 34vw, 580px);
+            background: #f7f8fa;
+        }
+
+        /* 轨道：所有图片横向排成一排，靠 transform 平移切换 */
+        .gallery-track {
             display: flex;
-            flex-direction: column;
+            height: clamp(400px, 34vw, 580px);
+            transition: transform .32s ease;
+            will-change: transform;
+        }
+
+        .gallery-slide {
+            flex: 0 0 100%;
+            width: 100%;
+            height: 100%;
+            display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            min-height: 380px;
-            color: #b3b9c2;
-            font-size: 13px;
-            background: linear-gradient(135deg, #fff4ee, #ffe7dc);
         }
 
-        .detail-thumb svg { width: 54px; height: 54px; opacity: .75; }
+        /* 商品图不裁切，完整展示；高度由固定尺寸的轨道撑开，不依赖任何 CDN 样式 */
+        .gallery-slide img {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+        }
 
-        .detail-thumb::after {
-            content: "图片占位";
+        /* 左右切换箭头 */
+        .gallery-arrow {
             position: absolute;
-            left: 16px;
-            bottom: 16px;
-            padding: 5px 12px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, .8);
-            color: #9aa1ac;
-            font-size: 11px;
+            top: 50%;
+            z-index: 2;
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .92);
+            box-shadow: 0 4px 12px rgba(17, 24, 39, .14);
+            color: var(--price);
+            font-size: 24px;
+            line-height: 1;
+            cursor: pointer;
+            transform: translateY(-50%);
+            transition: background .2s ease, transform .15s ease;
         }
 
+        .gallery-arrow:hover { background: #fff; }
+        .gallery-arrow:active { transform: translateY(-50%) scale(.94); }
+        .gallery-arrow.prev { left: 10px; }
+        .gallery-arrow.next { right: 10px; }
+
+        /* 底部圆点指示器 */
+        .gallery-dots {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 12px;
+            z-index: 2;
+            display: flex;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .gallery-dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: rgba(31, 35, 41, .22);
+            cursor: pointer;
+            transition: width .2s ease, background .2s ease;
+        }
+
+        .gallery-dot.is-active {
+            width: 18px;
+            background: #ff5a3c;
+        }
+
+        .gallery-loading {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            color: var(--muted);
+            font-size: 13px;
+            text-align: center;
+            transform: translateY(-50%);
+        }
+
+        /* ==================== 右侧：商品信息 ==================== */
         .detail-body {
             display: flex;
             flex-direction: column;
-            padding: 30px;
+            padding: clamp(26px, 3vw, 42px);
         }
 
         .tag {
@@ -107,7 +186,7 @@
 
         h1 {
             margin-top: 12px;
-            font-size: 22px;
+            font-size: clamp(22px, 2vw, 28px);
             font-weight: 800;
             line-height: 1.4;
         }
@@ -121,7 +200,7 @@
         .price {
             margin-top: 16px;
             color: var(--price);
-            font-size: 32px;
+            font-size: clamp(32px, 2.8vw, 40px);
             font-weight: 800;
             letter-spacing: .3px;
         }
@@ -140,6 +219,7 @@
             color: var(--text-2);
             font-size: 13px;
             line-height: 1.8;
+            white-space: pre-wrap; /* 保留描述里的换行 */
         }
 
         .meta {
@@ -160,22 +240,107 @@
         .meta dt { color: var(--muted); font-size: 11px; }
         .meta dd { font-size: 13px; font-weight: 600; }
 
-        .buy-btn {
-            margin-top: auto;
-            padding: 14px;
-            border: 0;
-            border-radius: 12px;
-            color: #fff;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            background: linear-gradient(135deg, #ff8a3d, #ff4d2e);
-            box-shadow: 0 10px 20px rgba(255, 77, 46, .26);
-            transition: transform .15s ease, box-shadow .2s ease;
+        /* ==================== 底部悬浮操作栏（拼多多 / 闲鱼风格） ==================== */
+        .action-bar {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 40;
+            padding-bottom: env(safe-area-inset-bottom);
+            background: rgba(255, 255, 255, .96);
+            border-top: 1px solid var(--line);
+            box-shadow: 0 -6px 20px rgba(17, 24, 39, .06);
+            backdrop-filter: saturate(180%) blur(10px);
+            -webkit-backdrop-filter: saturate(180%) blur(10px);
         }
 
-        .buy-btn:hover { box-shadow: 0 12px 26px rgba(255, 77, 46, .36); }
-        .buy-btn:active { transform: scale(.98); }
+        .action-bar-inner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            max-width: min(1180px, 92vw);
+            margin: 0 auto;
+            padding: 10px 20px;
+        }
+
+        /* 收藏按钮：星星 + 文字上下排列，收藏后星星变为实心金色 */
+        .action-fav {
+            flex: 0 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            width: 54px;
+            height: 46px;
+            border: 0;
+            background: transparent;
+            color: var(--text-2);
+            cursor: pointer;
+            transition: transform .15s ease;
+        }
+
+        .action-fav .fav-star {
+            font-size: 22px;
+            line-height: 1;
+            color: #c4c9d1;
+            transition: color .2s ease, transform .2s ease;
+        }
+
+        .action-fav .fav-label { font-size: 11px; line-height: 1; }
+
+        .action-fav.is-fav .fav-star {
+            color: #f5a623;
+            text-shadow: 0 2px 8px rgba(245, 166, 35, .35);
+            transform: scale(1.08);
+        }
+
+        .action-fav.is-fav .fav-label { color: #f5a623; font-weight: 700; }
+
+        .action-fav:active { transform: scale(.92); }
+
+        .action-btn {
+            flex: 1;
+            height: 46px;
+            border-radius: 999px;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: .5px;
+            cursor: pointer;
+            transition: transform .15s ease, box-shadow .2s ease, background .2s ease;
+        }
+
+        .action-btn:active { transform: scale(.98); }
+
+        /* 联系卖家：白底描边，作为次要按钮 */
+        .action-btn.contact {
+            border: 1px solid #ffd2c6;
+            background: #fff;
+            color: var(--price);
+        }
+
+        .action-btn.contact:hover { background: #fff5f2; }
+
+        /* 立即购买：主按钮，渐变色 + 阴影突出，宽度略大 */
+        .action-btn.buy {
+            flex: 1.4;
+            border: 0;
+            color: #fff;
+            background: linear-gradient(135deg, #ff8a3d, #ff4d2e);
+            box-shadow: 0 8px 18px rgba(255, 77, 46, .28);
+        }
+
+        .action-btn.buy:hover { box-shadow: 0 10px 24px rgba(255, 77, 46, .38); }
+
+        /* 自己的商品 / 已售出：置灰不可点 */
+        .action-btn:disabled {
+            background: #e6e8eb;
+            color: #9aa1ac;
+            border: 0;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
 
         .hint {
             min-height: 18px;
@@ -185,14 +350,147 @@
             text-align: center;
         }
 
+        /* ==================== 编辑商品：按钮 + 弹窗 ==================== */
+        /* 编辑按钮：默认隐藏，只有发布人本人且已登录时由 JS 显示 */
+        .edit-btn {
+            margin-top: 10px;
+            padding: 12px;
+            border: 1px solid var(--price);
+            border-radius: 12px;
+            background: #fff;
+            color: var(--price);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+        .edit-btn:hover { background: #fff1ec; }
+
+        .sc-edit-mask {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(17, 24, 39, .45);
+        }
+        .sc-edit-mask.is-open { display: flex; }
+
+        .sc-edit-modal {
+            width: 100%;
+            max-width: 460px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 22px;
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 20px 60px rgba(17, 24, 39, .25);
+        }
+        .sc-edit-modal h3 { font-size: 18px; font-weight: 800; }
+        .sc-edit-modal .sub { margin-top: 4px; color: var(--muted); font-size: 12px; }
+
+        .sc-edit-field { display: block; margin-top: 14px; }
+        .sc-edit-field > span { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+        .sc-edit-field input,
+        .sc-edit-field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            font: inherit;
+            font-size: 14px;
+            background: #f7f8fa;
+        }
+        .sc-edit-field input:focus,
+        .sc-edit-field textarea:focus { outline: none; border-color: var(--price); background: #fff; }
+        .sc-edit-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+        .sc-edit-imgs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+        .sc-edit-imgs .cell {
+            position: relative;
+            width: 76px;
+            height: 76px;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #f7f8fa;
+        }
+        .sc-edit-imgs .cell img { width: 100%; height: 100%; object-fit: cover; }
+        .sc-edit-imgs .cell .del {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            width: 20px;
+            height: 20px;
+            border: 0;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, .55);
+            color: #fff;
+            font-size: 14px;
+            line-height: 1;
+            cursor: pointer;
+        }
+        .sc-edit-imgs .cell.to-remove { opacity: .35; }
+        .sc-edit-imgs .cell.to-remove img { filter: grayscale(1); }
+        .sc-edit-add {
+            display: grid;
+            place-items: center;
+            width: 76px;
+            height: 76px;
+            border: 1px dashed var(--muted);
+            border-radius: 10px;
+            color: var(--text-2);
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .sc-edit-add:hover { border-color: var(--price); color: var(--price); }
+        .sc-edit-file { display: none; }
+
+        .sc-edit-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .sc-edit-actions button {
+            padding: 10px 18px;
+            border: 0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .sc-edit-actions .ghost { background: #f0f1f3; color: var(--text-2); }
+        .sc-edit-actions .primary { background: linear-gradient(135deg, #ff8a3d, #ff4d2e); color: #fff; }
+        .sc-edit-actions button:disabled { opacity: .6; cursor: not-allowed; }
+
+        .sc-edit-toast {
+            position: fixed;
+            left: 50%;
+            bottom: 40px;
+            z-index: 60;
+            max-width: 80vw;
+            padding: 12px 20px;
+            border-radius: 999px;
+            background: rgba(31, 35, 41, .92);
+            color: #fff;
+            font-size: 14px;
+            text-align: center;
+            transform: translateX(-50%) translateY(20px);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .25s ease, transform .25s ease;
+        }
+        .sc-edit-toast.is-show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
         @media (max-width: 720px) {
-            .wrap { padding: 14px 12px 32px; }
+            .wrap { padding: 14px 12px 104px; }
             .detail-card { grid-template-columns: 1fr; }
-            .detail-thumb { min-height: 230px; }
+            .gallery { min-height: 260px; }
+            .gallery-track { height: 280px; }
             .detail-body { padding: 22px 20px; }
             h1 { font-size: 19px; }
             .price { font-size: 27px; }
-            .buy-btn { margin-top: 22px; }
+            .action-bar-inner { padding: 8px 12px; }
+            .action-btn { height: 44px; font-size: 15px; }
+            .action-fav { width: 48px; height: 44px; }
+            .action-fav .fav-star { font-size: 20px; }
         }
     </style>
 </head>
@@ -202,57 +500,392 @@
     <a class="back" href="../main.html#discover" id="back-link">← 返回发现</a>
 
     <article class="detail-card">
-        <div class="detail-thumb">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
-                <circle cx="8.5" cy="8.5" r="1.5"></circle>
-                <path d="m21 15-5-5L5 21"></path>
-            </svg>
-            <span>商品图片</span>
+        <!-- 左侧：轮播图（slide 由 JS 根据 imageList 生成） -->
+        <div class="gallery">
+            <div class="gallery-track" id="gallery-track"></div>
+            <button class="gallery-arrow prev" type="button" id="gallery-prev" title="上一张" hidden>‹</button>
+            <button class="gallery-arrow next" type="button" id="gallery-next" title="下一张" hidden>›</button>
+            <div class="gallery-dots" id="gallery-dots"></div>
+            <p class="gallery-loading" id="gallery-loading">图片加载中...</p>
         </div>
 
+        <!-- 右侧：商品信息 -->
         <div class="detail-body">
             <span class="tag">商品详情</span>
-            <h1>商品标题占位</h1>
+            <h1 id="goods-name">加载中...</h1>
             <p class="goods-id" id="goods-id">商品编号：--</p>
-            <div class="price"><em>¥</em> --</div>
+            <div class="price"><em>¥</em> <span id="goods-price">--</span></div>
 
-            <p class="desc">
-                这里是商品描述占位。接入后端后，可根据地址栏中的 id 参数，
-                调用商品详情接口加载标题、价格、库存和描述。
-            </p>
+            <p class="desc" id="goods-desc">正在加载商品描述...</p>
 
             <dl class="meta">
                 <div>
                     <dt>库存</dt>
-                    <dd>--</dd>
+                    <dd id="goods-stock">--</dd>
                 </div>
                 <div>
-                    <dt>成色</dt>
-                    <dd>--</dd>
+                    <dt>发布人</dt>
+                    <dd id="goods-seller">--</dd>
                 </div>
                 <div>
-                    <dt>交易方式</dt>
-                    <dd>校园自提</dd>
+                    <dt>发布时间</dt>
+                    <dd id="goods-time">--</dd>
                 </div>
             </dl>
 
-            <button class="buy-btn" type="button" id="contact-btn">联系卖家</button>
+            <button class="edit-btn" type="button" id="edit-btn" hidden>编辑商品信息</button>
             <p class="hint" id="hint"></p>
         </div>
     </article>
 </main>
 
+<!-- ==================== 底部悬浮操作栏：联系卖家 + 立即购买 ==================== -->
+<div class="action-bar">
+    <div class="action-bar-inner">
+        <!-- 收藏按钮：未登录或自己的商品时由 JS 隐藏 -->
+        <button class="action-fav" type="button" id="fav-btn" title="收藏商品" hidden>
+            <span class="fav-star" id="fav-star">☆</span>
+            <span class="fav-label" id="fav-label">收藏</span>
+        </button>
+        <button class="action-btn contact" type="button" id="contact-btn">联系卖家</button>
+        <button class="action-btn buy" type="button" id="buy-btn">立即购买</button>
+    </div>
+</div>
+
+<!-- ==================== 编辑商品弹窗（预填原数据，可调出重新提交） ==================== -->
+<div class="sc-edit-mask" id="sc-edit-mask">
+    <form class="sc-edit-modal" id="sc-edit-form" novalidate>
+        <h3>编辑商品信息</h3>
+        <p class="sub">修改后点击“保存”，只加图片不会改动商品文字信息</p>
+
+        <label class="sc-edit-field">
+            <span>商品名称</span>
+            <input name="goodsName" type="text" maxlength="30" placeholder="例如：九成新蓝牙耳机">
+        </label>
+        <div class="sc-edit-row">
+            <label class="sc-edit-field">
+                <span>价格（元）</span>
+                <input name="goodsPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00">
+            </label>
+            <label class="sc-edit-field">
+                <span>库存</span>
+                <input name="goodsStock" type="number" min="1" step="1" inputmode="numeric">
+            </label>
+        </div>
+        <label class="sc-edit-field">
+            <span>商品描述</span>
+            <textarea name="goodsDesc" rows="3" maxlength="200" placeholder="成色、入手渠道、使用感受..."></textarea>
+        </label>
+
+        <div class="sc-edit-field">
+            <span>商品图片（点 × 标记删除，可继续添加新图）</span>
+            <div class="sc-edit-imgs" id="sc-edit-imgs"></div>
+        </div>
+
+        <div class="sc-edit-actions">
+            <button type="button" class="ghost" id="sc-edit-cancel">取消</button>
+            <button type="submit" class="primary" id="sc-edit-submit">保存</button>
+        </div>
+    </form>
+</div>
+
+<!-- 图片地址统一处理：相对路径拼接后端域名 + 默认图兜底 -->
+<script src="../common/image.js"></script>
 <script>
     (function () {
         'use strict';
 
-        var id = new URLSearchParams(location.search).get('id');
-        if (id) {
-            document.getElementById('goods-id').textContent = '商品编号：' + id;
+        // image.js 万一没加载成功也不影响页面，这里做本地兜底
+        var SC = window.SCImage || {};
+        var API_BASE = SC.API_BASE || 'http://localhost:8088';
+        var DEFAULT_IMAGE = SC.DEFAULT_PATH || '/upload/img.png';
+
+        var trackEl = document.getElementById('gallery-track');
+        var dotsEl = document.getElementById('gallery-dots');
+        var prevBtn = document.getElementById('gallery-prev');
+        var nextBtn = document.getElementById('gallery-next');
+        var loadingEl = document.getElementById('gallery-loading');
+        var hintEl = document.getElementById('hint');
+        var buyBtn = document.getElementById('buy-btn');
+        var favBtn = document.getElementById('fav-btn');
+        var favStar = document.getElementById('fav-star');
+        var favLabel = document.getElementById('fav-label');
+
+        // 当前商品是否已被当前用户收藏，以及请求进行中标记（防止连点）
+        var isFav = false;
+        var favLoading = false;
+
+        // 地址栏上的商品 id：detail.html?id=5
+        var goodsId = new URLSearchParams(location.search).get('id');
+
+        var currentIndex = 0; // 当前展示的图片下标
+        var total = 0;        // 图片总数
+        var currentGoods = null; // 当前商品，联系卖家时需要卖家和商品 ID
+
+        /* ---------------- 小工具 ---------------- */
+        function setText(id, text) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = text;
         }
 
-        // 从列表点击进入时优先返回上一页（保留主框架状态）；直接打开则回到主框架
+        function formatPrice(value) {
+            var num = Number(value);
+            if (!isFinite(num)) return '--';
+            return num % 1 === 0 ? String(num) : num.toFixed(2);
+        }
+
+        // 兼容 image.js 未加载的情况
+        function imageUrl(path) {
+            if (typeof window.resolveImageUrl === 'function') {
+                return window.resolveImageUrl(path);
+            }
+            var p = path || DEFAULT_IMAGE;
+            if (/^https?:\/\//i.test(p)) return p;
+            return API_BASE + (p.charAt(0) === '/' ? p : '/' + p);
+        }
+
+        /* ---------------- 简易轮播（原生实现，无第三方依赖） ---------------- */
+
+        // 切换到第 index 张（超出范围自动循环）
+        function goTo(index) {
+            if (!total) return;
+            currentIndex = (index + total) % total;
+            // 轨道整体左移，展示对应 slide
+            trackEl.style.transform = 'translateX(' + (-currentIndex * 100) + '%)';
+
+            // 同步圆点选中态
+            var dots = dotsEl.children;
+            for (var i = 0; i < dots.length; i++) {
+                dots[i].classList.toggle('is-active', i === currentIndex);
+            }
+        }
+
+        // 多图才显示左右箭头和圆点，单图时隐藏
+        function updateControls() {
+            var multiple = total > 1;
+            prevBtn.hidden = !multiple;
+            nextBtn.hidden = !multiple;
+            dotsEl.hidden = !multiple;
+        }
+
+        // 根据图片集合渲染轮播结构
+        function renderGallery(images, goods) {
+            trackEl.innerHTML = '';
+            dotsEl.innerHTML = '';
+            total = images.length;
+
+            images.forEach(function (image, index) {
+                var slide = document.createElement('div');
+                slide.className = 'gallery-slide';
+
+                var img = document.createElement('img');
+                img.alt = (goods.name || '商品图片') + ' ' + (index + 1);
+                img.src = imageUrl(image.imageUrl);
+                // 图片文件缺失时退回默认图（只兜底一次，避免死循环）
+                img.addEventListener('error', function () {
+                    if (img.dataset.fallback) return;
+                    img.dataset.fallback = '1';
+                    img.src = API_BASE + DEFAULT_IMAGE;
+                });
+
+                slide.appendChild(img);
+                trackEl.appendChild(slide);
+
+                // 每张图对应一个可点击的小圆点
+                var dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'gallery-dot';
+                dot.title = '第 ' + (index + 1) + ' 张';
+                dot.addEventListener('click', function () { goTo(index); });
+                dotsEl.appendChild(dot);
+            });
+
+            loadingEl.hidden = true;
+            updateControls();
+            goTo(0);
+        }
+
+        /* ---------------- 渲染商品信息 ---------------- */
+        function renderDetail(goods) {
+            currentGoods = goods;
+            document.title = (goods.name || '商品详情') + ' · 校园二手街';
+
+            setText('goods-name', goods.name || '未命名商品');
+            setText('goods-id', '商品编号：' + (goods.id != null ? goods.id : '--'));
+            setText('goods-price', formatPrice(goods.price));
+            setText('goods-desc', goods.description || '卖家很懒，没有填写商品描述～');
+            setText('goods-stock', goods.stock != null ? goods.stock + ' 件' : '--');
+            setText('goods-seller', goods.userName || '匿名用户');
+            setText('goods-time', goods.createTime || '--');
+
+            // imageList 是后端按商品 ID 查出来的图片集合
+            var images = (goods.imageList || []).filter(function (item) {
+                return item && item.imageUrl;
+            });
+            // 没有图片时用默认图占位，轮播至少有一张
+            if (!images.length) {
+                images = [{ imageUrl: DEFAULT_IMAGE }];
+            }
+            renderGallery(images, goods);
+
+            // 只有发布人本人且已登录时，才展示“编辑商品信息”按钮
+            var editBtn = document.getElementById('edit-btn');
+            if (editBtn) {
+                var isOwner = currentUserId() && Number(goods.userId) === currentUserId();
+                editBtn.hidden = !isOwner;
+            }
+
+            // 收藏按钮：未登录不展示；自己的商品不允许收藏，直接隐藏
+            var myId = currentUserId();
+            if (!myId || (goods.userId && Number(goods.userId) === myId)) {
+                favBtn.hidden = true;
+            } else {
+                favBtn.hidden = false;
+                loadFavoriteStatus();
+            }
+
+            // 同步底部“立即购买”按钮：自己的商品 / 已售出时置灰
+            syncBuyButton();
+        }
+
+        // 根据当前商品归属与库存状态刷新“立即购买”按钮
+        function syncBuyButton() {
+            if (!buyBtn || !currentGoods) return;
+
+            var isOwner = currentUserId() && Number(currentGoods.userId) === currentUserId();
+            var soldOut = Number(currentGoods.status) === 1 || Number(currentGoods.stock) <= 0;
+
+            buyBtn.disabled = !!(isOwner || soldOut);
+            buyBtn.textContent = isOwner ? '自己的商品' : (soldOut ? '已售出' : '立即购买');
+        }
+
+        /* ---------------- 加载失败提示 ---------------- */
+        function showError(message) {
+            loadingEl.hidden = true;
+            setText('goods-name', '商品加载失败');
+            setText('goods-desc', message || '请稍后重试');
+            hintEl.textContent = message || '请稍后重试';
+        }
+
+        /* ---------------- 请求商品详情 ---------------- */
+        function loadDetail() {
+            if (!goodsId) {
+                showError('地址栏缺少商品 id 参数');
+                return;
+            }
+
+            fetch(API_BASE + '/goods/detail?id=' + encodeURIComponent(goodsId), { method: 'GET' })
+                .then(function (response) {
+                    return response.json().catch(function () { return {}; });
+                })
+                .then(function (data) {
+                    if (!data || data.code !== 200 || !data.data) {
+                        throw new Error((data && data.msg) || '商品不存在或已下架');
+                    }
+                    renderDetail(data.data);
+                })
+                .catch(function (error) {
+                    console.error('加载商品详情失败：', error);
+                    showError(error && error.message ? error.message : '网络异常，请稍后再试');
+                });
+        }
+
+        /* ---------------- 收藏：星星按钮 ---------------- */
+
+        // 根据 isFav 刷新星星外观：空心灰星=未收藏，实心金星=已收藏
+        function updateFavUI() {
+            favStar.textContent = isFav ? '★' : '☆';
+            favLabel.textContent = isFav ? '已收藏' : '收藏';
+            favBtn.classList.toggle('is-fav', isFav);
+            favBtn.title = isFav ? '取消收藏' : '收藏商品';
+        }
+
+        // 进入详情页时查询当前用户的收藏状态（未登录直接跳过，不打扰浏览）
+        function loadFavoriteStatus() {
+            var token = localStorage.getItem('token');
+            if (!token || !goodsId) return;
+
+            fetch(API_BASE + '/user/favorite/status?goodsId=' + encodeURIComponent(goodsId), {
+                method: 'GET',
+                headers: { 'Authorization': token }
+            })
+                .then(function (response) {
+                    return response.json()
+                        .catch(function () { return {}; })
+                        .then(function (data) { return { status: response.status, data: data || {} }; });
+                })
+                .then(function (result) {
+                    if (result.status === 401 || result.data.code !== 200) return;
+                    isFav = result.data.data === true;
+                    updateFavUI();
+                })
+                .catch(function (error) {
+                    console.warn('查询收藏状态失败：', error);
+                });
+        }
+
+        // 点击星星：未收藏则收藏，已收藏则取消，成功后有轻提示
+        favBtn.addEventListener('click', function () {
+            if (!currentGoods || favLoading) return;
+
+            var token = localStorage.getItem('token');
+            if (!token) {
+                hintEl.textContent = '请先登录后再收藏';
+                window.setTimeout(function () {
+                    location.href = '../login/login.html';
+                }, 900);
+                return;
+            }
+
+            favLoading = true;
+            fetch(API_BASE + '/user/favorite?goodsId=' + encodeURIComponent(currentGoods.id), {
+                method: isFav ? 'DELETE' : 'POST',
+                headers: { 'Authorization': token }
+            })
+                .then(function (response) {
+                    return response.json()
+                        .catch(function () { return {}; })
+                        .then(function (data) { return { status: response.status, data: data || {} }; });
+                })
+                .then(function (result) {
+                    if (result.status === 401) {
+                        hintEl.textContent = '登录已过期，请重新登录';
+                        window.setTimeout(function () {
+                            location.href = '../login/login.html';
+                        }, 900);
+                        return;
+                    }
+
+                    var data = result.data || {};
+                    if (data.code !== 200) {
+                        editToast(data.msg || '操作失败，请稍后再试');
+                        return;
+                    }
+
+                    isFav = !isFav;
+                    updateFavUI();
+                    editToast(isFav ? '收藏成功' : '已取消收藏');
+                })
+                .catch(function (error) {
+                    console.error('收藏操作失败：', error);
+                    editToast('网络异常，请稍后再试');
+                })
+                .finally(function () {
+                    favLoading = false;
+                });
+        });
+
+        /* ---------------- 事件绑定 ---------------- */
+        prevBtn.addEventListener('click', function () { goTo(currentIndex - 1); });
+        nextBtn.addEventListener('click', function () { goTo(currentIndex + 1); });
+
+        // 键盘左右方向键也能翻页
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowLeft') goTo(currentIndex - 1);
+            if (event.key === 'ArrowRight') goTo(currentIndex + 1);
+        });
+
+        // 返回：从列表点击进入时优先返回上一页（保留主框架状态）
         document.getElementById('back-link').addEventListener('click', function (event) {
             if (window.history.length > 1) {
                 event.preventDefault();
@@ -261,8 +894,370 @@
         });
 
         document.getElementById('contact-btn').addEventListener('click', function () {
-            document.getElementById('hint').textContent = '联系卖家功能待接入后端';
+            if (!currentGoods) {
+                hintEl.textContent = '商品信息还在加载，请稍候';
+                return;
+            }
+            if (!currentGoods.userId) {
+                hintEl.textContent = '该商品缺少卖家信息，暂时无法联系';
+                return;
+            }
+
+            // 不能联系自己发布的商品
+            var myId = 0;
+            try {
+                var info = JSON.parse(localStorage.getItem('userInfo') || '{}') || {};
+                myId = Number(info.id) || 0;
+            } catch (error) {
+                myId = 0;
+            }
+            if (myId && Number(currentGoods.userId) === myId) {
+                hintEl.textContent = '这是你自己发布的商品，不能联系自己';
+                return;
+            }
+
+            if (!localStorage.getItem('token')) {
+                hintEl.textContent = '请先登录后再联系卖家';
+                window.setTimeout(function () {
+                    location.href = '../login/login.html';
+                }, 900);
+                return;
+            }
+
+            var params = new URLSearchParams();
+            params.set('otherId', String(currentGoods.userId));
+            params.set('goodsId', String(currentGoods.id || goodsId));
+            if (currentGoods.userName) params.set('name', currentGoods.userName);
+            location.href = '../chat/chat.html?' + params.toString();
         });
+
+        /* ---------------- 立即购买：POST /order/create?goodsId=xxx ---------------- */
+        buyBtn.addEventListener('click', function () {
+            if (!currentGoods) {
+                hintEl.textContent = '商品信息还在加载，请稍候';
+                return;
+            }
+            if (buyBtn.disabled) return;
+
+            var token = localStorage.getItem('token');
+            if (!token) {
+                hintEl.textContent = '请先登录后再下单';
+                window.setTimeout(function () {
+                    location.href = '../login/login.html';
+                }, 900);
+                return;
+            }
+
+            var originalText = buyBtn.textContent;
+            var ordered = false; // 是否已经下单成功（成功后在详情刷新前保持禁用，避免重复下单）
+            buyBtn.disabled = true;
+            buyBtn.textContent = '下单中...';
+
+            // 后端接口只靠 goodsId 查询参数 + Authorization 取买家身份，POST 没有请求体
+            fetch(API_BASE + '/order/create?goodsId=' + encodeURIComponent(currentGoods.id), {
+                method: 'POST',
+                headers: { 'Authorization': token }
+            })
+                .then(function (response) {
+                    return response.json().catch(function () { return {}; })
+                        .then(function (data) { return { status: response.status, data: data }; });
+                })
+                .then(function (result) {
+                    if (result.status === 401) {
+                        hintEl.textContent = '登录已过期，请重新登录';
+                        window.setTimeout(function () {
+                            location.href = '../login/login.html';
+                        }, 900);
+                        return;
+                    }
+
+                    var data = result.data || {};
+                    // 库存不足、商品已售出、不能买自己的商品等，直接展示后端提示
+                    if (data.code !== 200) {
+                        alert(data.msg || '下单失败，请稍后再试');
+                        loadDetail(); // 库存/状态可能已变化，重新拉一次详情
+                        return;
+                    }
+
+                    // 下单成功后端返回完整 Order 对象：订单号 + 应付金额
+                    ordered = true;
+                    var order = data.data || {};
+                    var message = '下单成功，请前往 我的 - 我买到的 完成支付！\n\n'
+                        + '订单号：' + (order.orderNo || '--') + '\n'
+                        + '应付金额：¥' + formatPrice(order.totalPrice) + '\n\n'
+                        + '是否前往查看？';
+
+                    if (window.confirm(message)) {
+                        // 详情页可能开在 iframe 中，统一让顶层窗口跳转
+                        var target = (window.top && window.top !== window) ? window.top : window;
+                        target.location.href = '../main.html#profile';
+                    } else {
+                        loadDetail(); // 商品可能已售出，刷新底部按钮状态
+                    }
+                })
+                .catch(function (error) {
+                    console.error('下单失败：', error);
+                    alert('网络异常，请稍后再试');
+                })
+                .finally(function () {
+                    // 已下单成功时不恢复可点，等 loadDetail 刷新后由 syncBuyButton 决定
+                    if (ordered || !document.body.contains(buyBtn)) return;
+                    buyBtn.textContent = originalText;
+                    syncBuyButton();
+                });
+        });
+
+        /* ==================== 编辑商品信息 ==================== */
+        var UPDATE_API_URL = API_BASE + '/goods/updateGoods';
+        var MAX_IMAGE_COUNT = 9;
+        var MAX_IMAGE_SIZE = 10 * 1024 * 1024;
+
+        // 当前登录用户 id（从 localStorage 读，未登录返回 0）
+        function currentUserId() {
+            try {
+                var info = JSON.parse(localStorage.getItem('userInfo') || '{}') || {};
+                return Number(info.id) || 0;
+            } catch (e) {
+                return 0;
+            }
+        }
+
+        var editMask = document.getElementById('sc-edit-mask');
+        var editForm = document.getElementById('sc-edit-form');
+        var editImgsEl = document.getElementById('sc-edit-imgs');
+        var editSubmit = document.getElementById('sc-edit-submit');
+
+        // 编辑态：existingImgs 带 remove 标记，newFiles 为本次追加
+        var existingImgs = [];
+        var newFiles = [];
+
+        // 轻提示
+        var editToastEl = null;
+        var editToastTimer = null;
+        function editToast(message) {
+            if (!editToastEl) {
+                editToastEl = document.createElement('div');
+                editToastEl.className = 'sc-edit-toast';
+                document.body.appendChild(editToastEl);
+            }
+            editToastEl.textContent = message;
+            editToastEl.classList.add('is-show');
+            window.clearTimeout(editToastTimer);
+            editToastTimer = window.setTimeout(function () {
+                editToastEl.classList.remove('is-show');
+            }, 2200);
+        }
+
+        // 渲染图片区：已有图（可标记删除）+ 新选图 + 添加按钮
+        function renderEditImgs() {
+            editImgsEl.innerHTML = '';
+
+            existingImgs.forEach(function (img, index) {
+                var cell = document.createElement('div');
+                cell.className = 'cell' + (img.remove ? ' to-remove' : '');
+
+                var im = document.createElement('img');
+                im.src = imageUrl(img.imageUrl);
+                im.alt = '商品图片';
+                cell.appendChild(im);
+
+                // 只有真实入库的图片（有 id）才能删除，默认占位图不展示删除按钮
+                if (img.id) {
+                    var del = document.createElement('button');
+                    del.type = 'button';
+                    del.className = 'del';
+                    del.textContent = img.remove ? '↺' : '×';
+                    del.title = img.remove ? '撤销删除' : '删除这张图片';
+                    del.addEventListener('click', function () {
+                        existingImgs[index].remove = !existingImgs[index].remove;
+                        renderEditImgs();
+                    });
+                    cell.appendChild(del);
+                }
+                editImgsEl.appendChild(cell);
+            });
+
+            newFiles.forEach(function (file, index) {
+                var cell = document.createElement('div');
+                cell.className = 'cell';
+                var im = document.createElement('img');
+                im.src = URL.createObjectURL(file);
+                im.alt = file.name;
+                im.addEventListener('load', function () { URL.revokeObjectURL(im.src); });
+                cell.appendChild(im);
+
+                var del = document.createElement('button');
+                del.type = 'button';
+                del.className = 'del';
+                del.textContent = '×';
+                del.title = '移除这张新图';
+                del.addEventListener('click', function () {
+                    newFiles.splice(index, 1);
+                    renderEditImgs();
+                });
+                cell.appendChild(del);
+                editImgsEl.appendChild(cell);
+            });
+
+            var keptCount = existingImgs.filter(function (i) { return !i.remove; }).length;
+            if (keptCount + newFiles.length < MAX_IMAGE_COUNT) {
+                var add = document.createElement('label');
+                add.className = 'sc-edit-add';
+                add.innerHTML = '<span>+ 添加图片</span>';
+                var fileInput = document.createElement('input');
+                fileInput.type = 'file';
+                fileInput.className = 'sc-edit-file';
+                fileInput.accept = 'image/*';
+                fileInput.multiple = true;
+                fileInput.addEventListener('change', function () {
+                    var files = Array.prototype.slice.call(fileInput.files || []);
+                    for (var i = 0; i < files.length; i++) {
+                        var f = files[i];
+                        if (keptCount + newFiles.length >= MAX_IMAGE_COUNT) {
+                            editToast('最多 ' + MAX_IMAGE_COUNT + ' 张图片');
+                            break;
+                        }
+                        if (!f.type || f.type.indexOf('image/') !== 0) {
+                            editToast('「' + f.name + '」不是图片文件');
+                            continue;
+                        }
+                        if (f.size > MAX_IMAGE_SIZE) {
+                            editToast('「' + f.name + '」超过 10MB');
+                            continue;
+                        }
+                        newFiles.push(f);
+                    }
+                    fileInput.value = '';
+                    renderEditImgs();
+                });
+                add.appendChild(fileInput);
+                editImgsEl.appendChild(add);
+            }
+        }
+
+        // 打开弹窗：用当前商品数据预填表单
+        function openEdit() {
+            if (!currentGoods) {
+                editToast('商品信息还在加载，请稍候');
+                return;
+            }
+            editForm.goodsName.value = currentGoods.name || '';
+            editForm.goodsPrice.value = currentGoods.price != null ? currentGoods.price : '';
+            editForm.goodsStock.value = currentGoods.stock != null ? currentGoods.stock : '';
+            editForm.goodsDesc.value = currentGoods.description || '';
+
+            // 重置图片编辑态：拷贝一份已有图片（只带真实 id 的可删）
+            existingImgs = (currentGoods.imageList || []).map(function (img) {
+                return { id: img.id || null, imageUrl: img.imageUrl, remove: false };
+            });
+            newFiles = [];
+            renderEditImgs();
+
+            editMask.classList.add('is-open');
+        }
+
+        function closeEdit() {
+            editMask.classList.remove('is-open');
+        }
+
+        document.getElementById('edit-btn').addEventListener('click', openEdit);
+        document.getElementById('sc-edit-cancel').addEventListener('click', closeEdit);
+        // 点击遮罩空白处关闭
+        editMask.addEventListener('click', function (event) {
+            if (event.target === editMask) closeEdit();
+        });
+
+        // 提交：只把修改过的字段和变化的图片提交，只加图时商品文字保持不变
+        editForm.addEventListener('submit', function (event) {
+            event.preventDefault();
+
+            var name = editForm.goodsName.value.trim();
+            var priceText = editForm.goodsPrice.value.trim();
+            var stockText = editForm.goodsStock.value.trim();
+            var description = editForm.goodsDesc.value.trim();
+
+            // 前端校验，与发布时规则一致
+            if (!name) {
+                editToast('请填写商品名称');
+                editForm.goodsName.focus();
+                return;
+            }
+            if (priceText === '' || isNaN(Number(priceText)) || Number(priceText) < 0) {
+                editToast('请填写正确的价格');
+                editForm.goodsPrice.focus();
+                return;
+            }
+            var stock = Number(stockText);
+            if (!isFinite(stock) || stock < 1 || Math.floor(stock) !== stock) {
+                editToast('库存至少为 1 件');
+                editForm.goodsStock.focus();
+                return;
+            }
+            var keptCount = existingImgs.filter(function (i) { return !i.remove; }).length;
+            if (keptCount + newFiles.length === 0) {
+                editToast('至少保留一张商品图片');
+                return;
+            }
+
+            var token = localStorage.getItem('token');
+            if (!token) {
+                editToast('请先登录');
+                return;
+            }
+
+            var formData = new FormData();
+            formData.append('id', currentGoods.id);
+            formData.append('name', name);
+            formData.append('price', priceText);
+            formData.append('stock', String(stock));
+            formData.append('description', description);
+
+            // 被标记删除的已有图片 id（逗号分隔，交给后端删 goods_image 行）
+            var removeIds = existingImgs.filter(function (i) { return i.remove && i.id; })
+                .map(function (i) { return i.id; });
+            if (removeIds.length) {
+                formData.append('removeImgIds', removeIds.join(','));
+            }
+            // 本次追加的新图
+            newFiles.forEach(function (file) {
+                formData.append('files', file);
+            });
+
+            var originalText = editSubmit.textContent;
+            editSubmit.disabled = true;
+            editSubmit.textContent = '保存中...';
+
+            fetch(UPDATE_API_URL, {
+                method: 'POST',
+                headers: { 'Authorization': token },
+                body: formData
+            })
+                .then(function (response) {
+                    return response.json().catch(function () { return {}; })
+                        .then(function (data) { return { status: response.status, data: data }; });
+                })
+                .then(function (result) {
+                    if (result.status === 401) {
+                        throw new Error(result.data.msg || '登录已过期，请重新登录');
+                    }
+                    var data = result.data || {};
+                    if (data.code !== 200) {
+                        throw new Error(data.msg || '保存失败，请稍后再试');
+                    }
+                    editToast('保存成功！');
+                    closeEdit();
+                    loadDetail(); // 重新拉详情，刷新展示与轮播
+                })
+                .catch(function (error) {
+                    editToast(error && error.message ? error.message : '网络异常，请稍后再试');
+                })
+                .finally(function () {
+                    editSubmit.disabled = false;
+                    editSubmit.textContent = originalText;
+                });
+        });
+
+        loadDetail();
     })();
 </script>
 </body>

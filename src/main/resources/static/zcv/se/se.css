@@ -198,6 +198,14 @@ a { color: inherit; text-decoration: none; }
     opacity: .8;
 }
 
+/* 真实商品封面图：铺满整块缩略图区域，保持比例不拉伸 */
+.goods-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 /* 不同卡片给一点淡淡的底色，占位也不显得单调 */
 .goods-card:nth-child(6n+1) .goods-thumb { background: linear-gradient(135deg, #fff4ee, #ffe7dc); }
 .goods-card:nth-child(6n+2) .goods-thumb { background: linear-gradient(135deg, #eef4ff, #dfeaff); }
@@ -266,6 +274,24 @@ a { color: inherit; text-decoration: none; }
     color: var(--muted);
 }
 
+/* 发布人昵称：靠右显示，过长时省略 */
+.goods-seller {
+    max-width: 50%;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+/* 列表加载中的提示文字 */
+.goods-loading {
+    padding: 40px 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+}
+
 /* ==================== 搜索空状态 ==================== */
 .empty-result {
     margin-top: 18px;
@@ -295,6 +321,69 @@ a { color: inherit; text-decoration: none; }
     margin-top: 6px;
     color: var(--muted);
     font-size: 12px;
+}
+
+/* ==================== 分页控制区 ==================== */
+/* 固定在列表下方：滚动到页面底部时始终可见，不用再滚回顶部 */
+.pager {
+    position: sticky;
+    bottom: 0;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 24px;
+    padding: 14px 16px;
+    border-top: 1px solid var(--line);
+    border-radius: 16px 16px 0 0;
+    background: rgba(245, 245, 245, .94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.pager-btn {
+    min-width: 96px;
+    padding: 10px 20px;
+    border: 1px solid #eceef1;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(17, 24, 39, .05);
+    transition: color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .15s ease;
+}
+
+.pager-btn:hover:not(:disabled) {
+    color: var(--primary);
+    border-color: #ffc2b3;
+    box-shadow: 0 6px 16px rgba(255, 90, 60, .12);
+}
+
+.pager-btn:active:not(:disabled) { transform: scale(.97); }
+
+/* 首页禁用“上一页”、末页禁用“下一页” */
+.pager-btn:disabled {
+    color: #b8bdc5;
+    cursor: not-allowed;
+    background: #f7f8fa;
+    box-shadow: none;
+}
+
+.pager-btn:focus-visible {
+    outline: 3px solid rgba(255, 90, 60, .3);
+    outline-offset: 2px;
+}
+
+.pager-info {
+    min-width: 132px;
+    color: var(--text-2);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .2px;
+    text-align: center;
 }
 
 /* ==================== 悬浮发布按钮 ==================== */
@@ -359,8 +448,13 @@ a { color: inherit; text-decoration: none; }
 
     .fab { right: 18px; bottom: 18px; width: 54px; height: 54px; }
     .empty-result { padding: 50px 16px; }
+
+    /* 分页条在小屏幕上收紧间距，保证三个元素能排在一行 */
+    .pager { gap: 8px; padding: 10px 8px; }
+    .pager-btn { min-width: 76px; padding: 9px 12px; font-size: 13px; }
+    .pager-info { min-width: 100px; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .goods-card, .fab, .search-box button { transition: none; }
+    .goods-card, .fab, .search-box button, .pager-btn { transition: none; }
 }

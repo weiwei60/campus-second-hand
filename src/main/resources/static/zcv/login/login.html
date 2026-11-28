@@ -28,6 +28,12 @@
 
     <!-- 注册表单 (默认隐藏) -->
     <div id="register-form" class="form-box" style="display: none;">
+        <!-- 注册头像：点击预览图选择图片，未选择时使用后端默认头像 -->
+        <div class="reg-avatar-wrap">
+            <img id="reg-avatar-preview" src="/upload/img.png" alt="头像预览" title="点击选择头像">
+            <input type="file" id="reg-avatar-file" accept="image/*" style="display: none;">
+            <span class="reg-avatar-tip">点击头像可上传，不选则使用默认头像</span>
+        </div>
         <input type="text" id="reg-name" placeholder="设置用户名">
         <input type="password" id="reg-password" placeholder="设置密码">
         <input type="text" id="reg-phone" placeholder="输入手机号">

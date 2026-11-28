@@ -4,25 +4,40 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.it.demo6.mapper.UserMapper">
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        insert into it (user_name, user_phone,user_password,set_time,role) values (#{name}, #{phone},#{password},#{setTime},#{role})
+        insert into it (user_name, user_phone,user_password,set_time,role,avatar) values (#{name}, #{phone},#{password},#{setTime},#{role},#{avatar})
     </insert>
     <select id="selectByNameAndPhone" resultType="com.it.demo6.entity.User">
-        select user_id as id, user_name as name, user_phone as phone,user_password as password,role as role
+        select user_id as id, user_name as name, user_phone as phone,user_password as password,role as role,set_time as setTime,avatar as avatar
         from it
         where user_name = #{name} and user_phone = #{phone}
         limit 1
     </select>
-    <select id="selectByPhone" resultType="com.it.demo6.entity.User" >
-        select * from it where user_phone=#{phone} limit 1
-    </select>
-    <select id="selectUserList" resultType="com.it.demo6.entity.User" >
-        select user_id as id, user_name as name, user_phone as phone,user_password as password,role as role,set_time as setTime from it
-    </select>
-    <insert id="insertGoods" useGeneratedKeys="true" keyProperty="id">
 
-        insert into goods(name,description,price,stock,create_time,user_id) values (#{name},#{description},#{price},#{stock},#{createTime},#{userId})
-    </insert>
+    <update id="update">
+        UPDATE it
+        <set>
+            <if test="name != null and name != ''">user_name = #{name},</if>
+            <if test="phone != null and phone != ''">user_phone = #{phone},</if>
+            <if test="password != null and password != ''">user_password = #{password},</if>
+        </set>
+        WHERE user_id = #{userId}
+    </update>
+
+    <select id="selectByPhone" resultType="com.it.demo6.entity.User" >
+        select user_id as id, user_name as name, user_phone as phone,user_password as password,role as role,set_time as setTime,avatar as avatar
+        from it where user_phone=#{phone} limit 1
+    </select>
+    <select id="selectById" resultType="com.it.demo6.entity.User">
+        select user_id as id, user_name as name, user_phone as phone,user_password as password,role as role,set_time as setTime,avatar as avatar
+        from it
+        where user_id = #{userId}
+        limit 1
+    </select>
+
+
     <update id="updateAvatar">
         UPDATE it SET avatar = #{avatarUrl} WHERE user_id = #{userId}
     </update>
+
+<!--<select id=""-->
 </mapper>

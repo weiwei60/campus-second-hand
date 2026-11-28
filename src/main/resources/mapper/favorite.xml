@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.demo6.mapper.FavouriteMapper">
+
+    <!-- 新增收藏：唯一索引 uk_user_goods 保证同一用户不会重复收藏同一商品 -->
+    <insert id="insertFavorite">
+        INSERT IGNORE INTO user_favorite(user_id, goods_id) VALUES(#{userId}, #{goodsId})
+    </insert>
+
+    <!-- 取消收藏：user_id 限定只能删自己的收藏记录 -->
+    <delete id="deleteFavorite">
+        DELETE FROM user_favorite WHERE user_id = #{userId} AND goods_id = #{goodsId}
+    </delete>
+
+    <!-- 是否已收藏：返回 1 已收藏 / 0 未收藏 -->
+    <select id="countFavorite" resultType="int">
+        SELECT COUNT(*) FROM user_favorite WHERE user_id = #{userId} AND goods_id = #{goodsId}
+    </select>
+
+    <!-- 我的收藏列表：联表商品表与用户表（it），按收藏先后倒序 -->
+    <select id="selectFavoriteGoods" resultType="com.it.demo6.entity.Goods">
+        SELECT g.id          AS id,
+               g.name        AS name,
+               g.description AS description,
+               g.price       AS price,
+               g.stock       AS stock,
+               g.user_id     AS userId,
+               g.create_time AS createTime,
+               g.status      AS status,
+               u.user_name   AS userName
+        FROM user_favorite f
+        JOIN goods g ON f.goods_id = g.id
+        LEFT JOIN it u ON g.user_id = u.user_id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.id DESC
+    </select>
+</mapper>

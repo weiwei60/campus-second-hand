@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.demo6.mapper.AddressMapper">
+    <!-- id 必须与 AddressMapper 的方法名完全一致（不能带多余空格），否则会报 Invalid bound statement -->
+    <!-- 参数统一从 Address 实体取：userId、address 都是实体属性名 -->
+    <insert id="insertAddress" useGeneratedKeys="true" keyProperty="id">
+        insert into address(user_id, address) values (#{userId}, #{myAddress})
+    </insert>
+</mapper>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.it.demo6.mapper.OrdersMapper">
+    <!-- 下单：create_time 由后端写入，保证下单接口返回的 Order 对象时间不为空 -->
+    <insert id="insertOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into orders (order_no, goods_id, buyer_id, seller_id, total_price, status, create_time)
+        VALUES (#{orderNo}, #{goodsId}, #{buyerId}, #{sellerId}, #{totalPrice}, #{status}, #{createTime})
+    </insert>
+
+    <!--
+        我买到的订单列表（买家视角）
+        联表说明：
+          orders o 左连 goods g         -> 带出商品名称、单价等，商品被删也能查出订单
+          orders o 左连 goods_image gi   -> 只关联该商品 id 最小的那张图（即首图），
+                                          避免一个商品多张图把订单撑成多条
+    -->
+    <select id="selectBoughtOrders" resultType="com.it.demo6.dto.OrderVO">
+        select o.id                                            as id,
+               o.order_no                                      as orderNo,
+               o.goods_id                                      as goodsId,
+               o.total_price                                   as totalPrice,
+               o.status                                        as status,
+               date_format(o.create_time, '%Y-%m-%d %H:%i:%s') as createTime,
+               g.name                                          as goodsName,
+               gi.image_url                                    as goodsImage
+        from orders o
+        left join goods g on g.id = o.goods_id
+        left join goods_image gi on gi.goods_id = g.id
+            and gi.id = (select min(gi2.id) from goods_image gi2 where gi2.goods_id = g.id)
+        where o.buyer_id = #{buyerId}
+        order by o.create_time desc, o.id desc
+    </select>
+
+</mapper>
